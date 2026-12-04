@@ -12,6 +12,7 @@ builder.Services.AddSerilog((_, log) => log
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext());
 
+builder.Services.AddDocumentacao();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services
@@ -27,6 +28,12 @@ var app = builder.Build();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
