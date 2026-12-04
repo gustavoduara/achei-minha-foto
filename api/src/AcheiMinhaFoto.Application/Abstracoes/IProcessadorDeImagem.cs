@@ -8,5 +8,5 @@ public record ImagemProcessada(string TipoConteudo, string Extensao, byte[] Mini
 public interface IProcessadorDeImagem
 {
     /// <exception cref="Domain.Comum.RegraDeNegocioException">O conteúdo não é uma imagem aceita.</exception>
-    ImagemProcessada Processar(byte[] original);
+    Task<ImagemProcessada> ProcessarAsync(byte[] original, CancellationToken ct);
 }

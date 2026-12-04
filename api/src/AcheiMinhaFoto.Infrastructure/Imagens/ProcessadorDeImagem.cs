@@ -10,7 +10,23 @@ public sealed class ProcessadorDeImagem : IProcessadorDeImagem
     public const int LadoDaVisualizacao = 1600;
     public const long MaximoDePixels = 50_000_000;
 
-    public ImagemProcessada Processar(byte[] original)
+    // abrir uma foto grande custa centenas de megabytes, então poucas são abertas por vez
+    private readonly SemaphoreSlim _vagas = new(2);
+
+    public async Task<ImagemProcessada> ProcessarAsync(byte[] original, CancellationToken ct)
+    {
+        await _vagas.WaitAsync(ct);
+        try
+        {
+            return Processar(original);
+        }
+        finally
+        {
+            _vagas.Release();
+        }
+    }
+
+    private static ImagemProcessada Processar(byte[] original)
     {
         using var dados = SKData.CreateCopy(original);
         using var codec = SKCodec.Create(dados) ?? throw Invalida();
