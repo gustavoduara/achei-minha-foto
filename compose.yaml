@@ -11,11 +11,17 @@ services:
       Jwt__Chave: ${JWT_CHAVE:?defina no arquivo .env}
       AdminInicial__Email: ${ADMIN_EMAIL:-}
       AdminInicial__Senha: ${ADMIN_SENHA:-}
+      Armazenamento__Endpoint: http://minio:9000
+      Armazenamento__EndpointPublico: http://localhost:${MINIO_PORT:-9000}
+      Armazenamento__ChaveDeAcesso: ${MINIO_APP_USER}
+      Armazenamento__ChaveSecreta: ${MINIO_APP_PASSWORD}
     ports:
       - "127.0.0.1:${API_PORT:-5080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
+      minio-buckets:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/saude/pronta"]
       interval: 5s
@@ -83,6 +89,8 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?defina no arquivo .env}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?defina no arquivo .env}
+      MINIO_APP_USER: ${MINIO_APP_USER:?defina no arquivo .env}
+      MINIO_APP_PASSWORD: ${MINIO_APP_PASSWORD:?defina no arquivo .env}
     volumes:
       - ./infra/minio:/scripts:ro
     depends_on:
