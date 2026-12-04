@@ -5,6 +5,7 @@ using AcheiMinhaFoto.Api.Inicializacao;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,7 +19,10 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services
     .AddControllers(options => options.Filters.Add<ValidacaoFilter>())
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)))
+    // corpo mal formado: mesma resposta dos demais erros, sem detalhes do desserializador
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = _ =>
+        new BadRequestObjectResult(new ProblemDetails { Status = 400, Title = "O corpo ou os parâmetros da requisição são inválidos." }));
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
