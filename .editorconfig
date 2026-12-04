@@ -19,3 +19,8 @@ trim_trailing_whitespace = false
 
 [Makefile]
 indent_style = tab
+
+# código gerado pelo ef core
+[api/src/AcheiMinhaFoto.Infrastructure/Persistencia/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
