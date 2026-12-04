@@ -60,6 +60,12 @@ public class Evento : Entidade
             throw new RegraDeNegocioException("Apenas rascunhos podem ser excluídos. Encerre o evento.");
     }
 
+    public void GarantirQueAceitaFotos()
+    {
+        if (Status == StatusEvento.Encerrado)
+            throw new RegraDeNegocioException("Um evento encerrado não aceita novas fotos.");
+    }
+
     private void GarantirNaoEncerrado()
     {
         if (Status == StatusEvento.Encerrado)
