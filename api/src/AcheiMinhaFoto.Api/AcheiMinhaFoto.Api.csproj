@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\AcheiMinhaFoto.Application\AcheiMinhaFoto.Application.csproj" />
@@ -6,6 +6,7 @@
   </ItemGroup>
 
   <PropertyGroup>
+    <UserSecretsId>255973a0-9ae9-4c91-b642-a0dd8283dc7d</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
