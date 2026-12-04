@@ -2,5 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/AcheiMinhaFoto.Application/AcheiMinhaFoto.Application.csproj" />
     <Project Path="src/AcheiMinhaFoto.Domain/AcheiMinhaFoto.Domain.csproj" />
+    <Project Path="src/AcheiMinhaFoto.Infrastructure/AcheiMinhaFoto.Infrastructure.csproj" />
   </Folder>
 </Solution>
