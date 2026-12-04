@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IEventoRepository, EventoRepository>();
+        services.AddScoped<IFotoRepository, FotoRepository>();
 
         services.AddSingleton<IHashDeSenha, HashDeSenha>();
         services.AddSingleton<IGeradorDeTokens, GeradorDeTokens>();
