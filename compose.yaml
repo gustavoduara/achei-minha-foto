@@ -1,6 +1,27 @@
 name: achei-minha-foto
 
 services:
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      Banco__AplicarMigrations: "true"
+      Jwt__Chave: ${JWT_CHAVE:?defina no arquivo .env}
+      AdminInicial__Email: ${ADMIN_EMAIL:-}
+      AdminInicial__Senha: ${ADMIN_SENHA:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-5080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/saude/pronta"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   postgres:
     image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     restart: unless-stopped
