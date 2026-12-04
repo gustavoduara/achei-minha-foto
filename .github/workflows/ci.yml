@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  infraestrutura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: preparar variáveis
+        run: cp .env.example .env
+      - name: validar o compose
+        run: docker compose config --quiet
+      - name: subir e verificar o ambiente
+        run: bash infra/scripts/verificar-ambiente.sh
+      - name: logs em caso de falha
+        if: failure()
+        run: docker compose logs

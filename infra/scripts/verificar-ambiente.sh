@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# sobe a infraestrutura e confere se tudo ficou pronto
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+docker compose up -d --wait postgres minio rabbitmq
+docker compose run --rm minio-buckets
+
+extensao=$(docker compose exec -T postgres sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select 1 from pg_extension where extname = '\''vector'\''"')
+test "$extensao" = "1" || { echo "extensão vector ausente"; exit 1; }
+
+porta=$(docker compose port minio 9000 | cut -d: -f2)
+status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta}/originais/")
+test "$status" = "403" || { echo "bucket originais respondeu $status em vez de 403"; exit 1; }
+
+echo "ambiente ok"

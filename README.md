@@ -1,0 +1,68 @@
+# Achei Minha Foto
+
+Plataforma em que fotógrafos publicam as fotos de um evento e os convidados encontram as próprias fotos enviando uma selfie.
+
+> Projeto em construção, desenvolvido em fases. Hoje existe a fundação: infraestrutura local, arquitetura e decisões técnicas.
+
+## Stack planejada
+
+| Parte | Tecnologias |
+|---|---|
+| API | .NET 10, Clean Architecture, EF Core, SignalR |
+| Front-end | Angular 22, Angular Material |
+| IA | Python, FastAPI, InsightFace |
+| Dados | PostgreSQL com pgvector, MinIO, RabbitMQ |
+| Infra | Docker Compose, GitHub Actions |
+
+## Como rodar
+
+Requisito: Docker com Compose.
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
+No PowerShell, use `Copy-Item .env.example .env` no primeiro comando.
+
+| Serviço | Endereço |
+|---|---|
+| PostgreSQL | `localhost:5432` |
+| MinIO (API / console) | `localhost:9000` / <http://localhost:9001> |
+| RabbitMQ (AMQP / painel) | `localhost:5672` / <http://localhost:15672> |
+
+Usuários e senhas são os definidos no seu `.env`. Para apagar também os dados: `docker compose down -v`.
+
+Para conferir o ambiente automaticamente (Git Bash, Linux ou macOS):
+
+```bash
+bash infra/scripts/verificar-ambiente.sh
+```
+
+## Andamento
+
+- [x] Fase 0: fundação
+- [ ] Fase 1: API base
+- [ ] Fase 2: upload e armazenamento
+- [ ] Fase 3: serviço de IA
+- [ ] Fase 4: processamento assíncrono
+- [ ] Fase 5: LGPD e segurança
+- [ ] Fase 6: front-end do fotógrafo
+- [ ] Fase 7: front-end público
+- [ ] Fase 8: pagamento e entrega
+- [ ] Fase 9: qualidade e observabilidade
+- [ ] Fase 10: DevOps, documentação e auditoria
+
+## Documentação
+
+- [Plano por fases](docs/PLANO.md)
+- [Arquitetura](docs/ARQUITETURA.md)
+- [Decisões de arquitetura](docs/adr/README.md)
+
+## Aviso sobre o modelo de IA
+
+Os modelos prontos do InsightFace são liberados somente para pesquisa não comercial. Este é um projeto de portfólio, sem uso comercial ([ADR 8](docs/adr/0008-modelos-insightface.md)).
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). Modelos e serviços de terceiros têm licenças próprias.
