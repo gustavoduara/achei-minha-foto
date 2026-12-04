@@ -1,4 +1,5 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Domain.Eventos;
 using AcheiMinhaFoto.Domain.Usuarios;
 
 namespace AcheiMinhaFoto.UnitTests.Fakes;
@@ -48,4 +49,23 @@ internal sealed class RefreshTokensEmMemoria : IRefreshTokenRepository
     }
 
     public void Adicionar(RefreshToken token) => Todos.Add(token);
+}
+
+internal sealed class EventosEmMemoria : IEventoRepository
+{
+    public List<Evento> Todos { get; } = [];
+
+    public Task<Evento?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        Task.FromResult(Todos.Find(e => e.Id == id));
+
+    public Task<Pagina<Evento>> ListarAsync(Guid? fotografoId, int numero, int tamanho, CancellationToken ct)
+    {
+        var filtrados = Todos.Where(e => fotografoId is null || e.FotografoId == fotografoId).ToList();
+        var itens = filtrados.Skip((numero - 1) * tamanho).Take(tamanho).ToList();
+        return Task.FromResult(new Pagina<Evento>(itens, numero, tamanho, filtrados.Count));
+    }
+
+    public void Adicionar(Evento evento) => Todos.Add(evento);
+
+    public void Remover(Evento evento) => Todos.Remove(evento);
 }
