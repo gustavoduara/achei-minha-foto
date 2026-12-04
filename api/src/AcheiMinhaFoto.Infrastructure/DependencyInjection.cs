@@ -31,6 +31,8 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddHealthChecks().AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"]);
+
         return services;
     }
 }

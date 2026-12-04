@@ -4,6 +4,7 @@ using AcheiMinhaFoto.Api.Erros;
 using AcheiMinhaFoto.Api.Inicializacao;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +38,9 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+// vivo: o processo responde; pronto: as dependências também
+app.MapHealthChecks("/saude/viva", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/saude/pronta", new HealthCheckOptions { Predicate = c => c.Tags.Contains("pronto") }).AllowAnonymous();
 
 await app.InicializarBancoAsync();
 
