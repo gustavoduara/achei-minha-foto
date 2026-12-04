@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AcheiMinhaFoto.Api.Autenticacao;
 using AcheiMinhaFoto.Api.Erros;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
@@ -13,11 +14,14 @@ builder.Services
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddAutenticacaoJwt();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
