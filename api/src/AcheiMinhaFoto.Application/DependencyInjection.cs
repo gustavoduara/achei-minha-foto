@@ -1,4 +1,5 @@
 using AcheiMinhaFoto.Application.Autenticacao;
+using AcheiMinhaFoto.Application.Eventos;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         services.AddScoped<AutenticacaoService>();
+        services.AddScoped<EventoService>();
 
         return services;
     }

@@ -53,6 +53,13 @@ public class Evento : Entidade
 
     public void Encerrar() => Status = StatusEvento.Encerrado;
 
+    /// <summary>Depois de publicado pode haver compras, então o evento só pode ser encerrado.</summary>
+    public void GarantirQuePodeSerExcluido()
+    {
+        if (Status != StatusEvento.Rascunho)
+            throw new RegraDeNegocioException("Apenas rascunhos podem ser excluídos. Encerre o evento.");
+    }
+
     private void GarantirNaoEncerrado()
     {
         if (Status == StatusEvento.Encerrado)
