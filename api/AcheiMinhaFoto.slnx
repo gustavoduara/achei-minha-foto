@@ -1,2 +1,5 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AcheiMinhaFoto.Domain/AcheiMinhaFoto.Domain.csproj" />
+  </Folder>
 </Solution>
