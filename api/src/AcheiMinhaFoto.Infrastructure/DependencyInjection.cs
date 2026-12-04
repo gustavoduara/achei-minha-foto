@@ -1,6 +1,7 @@
 using AcheiMinhaFoto.Application.Abstracoes;
 using AcheiMinhaFoto.Infrastructure.Persistencia;
 using AcheiMinhaFoto.Infrastructure.Persistencia.Repositorios;
+using AcheiMinhaFoto.Infrastructure.Seguranca;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,8 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IEventoRepository, EventoRepository>();
+
+        services.AddSingleton<IHashDeSenha, HashDeSenha>();
 
         return services;
     }
