@@ -2,7 +2,9 @@
 
 Plataforma em que fotógrafos publicam as fotos de um evento e os convidados encontram as próprias fotos enviando uma selfie.
 
-> Projeto em construção, desenvolvido em fases. Hoje existe a fundação: infraestrutura local, arquitetura e decisões técnicas.
+[![ci](https://github.com/gustavoduara/achei-minha-foto/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavoduara/achei-minha-foto/actions/workflows/ci.yml)
+
+> Projeto em construção, desenvolvido em fases. Já existem a infraestrutura local e a API base: contas, sessão e eventos.
 
 ## Stack planejada
 
@@ -20,18 +22,19 @@ Requisito: Docker com Compose.
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d --build
 ```
 
 No PowerShell, use `Copy-Item .env.example .env` no primeiro comando.
 
 | Serviço | Endereço |
 |---|---|
+| API (Swagger) | <http://localhost:5080/swagger> |
 | PostgreSQL | `localhost:5432` |
 | MinIO (API / console) | `localhost:9000` / <http://localhost:9001> |
 | RabbitMQ (AMQP / painel) | `localhost:5672` / <http://localhost:15672> |
 
-Usuários e senhas são os definidos no seu `.env`. Para apagar também os dados: `docker compose down -v`.
+Usuários e senhas são os definidos no seu `.env`. Para ter um administrador, preencha `ADMIN_EMAIL` e `ADMIN_SENHA` antes de subir. Se você já tinha um `.env`, copie as variáveis novas do `.env.example`. Para apagar também os dados: `docker compose down -v`.
 
 Para conferir o ambiente automaticamente (Git Bash, Linux ou macOS):
 
@@ -42,7 +45,7 @@ bash infra/scripts/verificar-ambiente.sh
 ## Andamento
 
 - [x] Fase 0: fundação
-- [ ] Fase 1: API base
+- [x] Fase 1: API base
 - [ ] Fase 2: upload e armazenamento
 - [ ] Fase 3: serviço de IA
 - [ ] Fase 4: processamento assíncrono
@@ -56,6 +59,7 @@ bash infra/scripts/verificar-ambiente.sh
 ## Documentação
 
 - [Plano por fases](docs/PLANO.md)
+- [API: endpoints, testes e migrations](api/README.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [Decisões de arquitetura](docs/adr/README.md)
 
