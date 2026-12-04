@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using AcheiMinhaFoto.Api.Autenticacao;
 using AcheiMinhaFoto.Api.Erros;
+using AcheiMinhaFoto.Api.Inicializacao;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
 
@@ -24,4 +25,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+await app.InicializarBancoAsync();
+
 app.Run();
+
+// visível para os testes de integração
+public partial class Program;
