@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AcheiMinhaFoto.Domain\AcheiMinhaFoto.Domain.csproj" />
     <ProjectReference Include="..\..\src\AcheiMinhaFoto.Application\AcheiMinhaFoto.Application.csproj" />
+    <ProjectReference Include="..\..\src\AcheiMinhaFoto.Infrastructure\AcheiMinhaFoto.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
