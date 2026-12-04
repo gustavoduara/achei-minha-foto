@@ -12,3 +12,5 @@
 - [10. Angular com Angular Material](0010-angular-material.md)
 - [11. Domínio em português e termos técnicos em inglês](0011-idioma.md)
 - [12. Sessão com JWT curto e refresh token rotativo](0012-sessao-com-jwt.md)
+- [13. SkiaSharp para o tratamento de imagens](0013-skiasharp.md)
+- [14. Versões públicas sempre com marca d'água e sem metadados](0014-versoes-publicas-das-fotos.md)
