@@ -27,3 +27,20 @@ jobs:
       - name: logs em caso de falha
         if: failure()
         run: docker compose logs
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: restaurar
+        run: dotnet restore api
+      - name: conferir formatação
+        run: dotnet format api --verify-no-changes --no-restore
+      - name: compilar
+        run: dotnet build api --no-restore -c Release
+      - name: testar
+        run: dotnet test api --no-build -c Release
