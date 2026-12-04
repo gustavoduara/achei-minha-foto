@@ -56,6 +56,18 @@ services:
       timeout: 5s
       retries: 20
 
+  minio-buckets:
+    image: cgr.dev/chainguard/minio:latest@sha256:33c0bd052ced5ed23feb802e08c43dc241129ceeccec4182be87fdfb7cccfcf7
+    entrypoint: ["bash", "/scripts/criar-buckets.sh"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?defina no arquivo .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?defina no arquivo .env}
+    volumes:
+      - ./infra/minio:/scripts:ro
+    depends_on:
+      minio:
+        condition: service_healthy
+
 volumes:
   dados-postgres:
   dados-rabbitmq:
