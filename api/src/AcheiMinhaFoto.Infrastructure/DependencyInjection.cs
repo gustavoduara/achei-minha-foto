@@ -24,6 +24,12 @@ public static class DependencyInjection
         services.AddScoped<IEventoRepository, EventoRepository>();
 
         services.AddSingleton<IHashDeSenha, HashDeSenha>();
+        services.AddSingleton<IGeradorDeTokens, GeradorDeTokens>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddOptions<JwtOptions>()
+            .BindConfiguration(JwtOptions.Secao)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         return services;
     }
