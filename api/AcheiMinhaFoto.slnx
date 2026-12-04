@@ -5,4 +5,7 @@
     <Project Path="src/AcheiMinhaFoto.Domain/AcheiMinhaFoto.Domain.csproj" />
     <Project Path="src/AcheiMinhaFoto.Infrastructure/AcheiMinhaFoto.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcheiMinhaFoto.UnitTests/AcheiMinhaFoto.UnitTests.csproj" />
+  </Folder>
 </Solution>
