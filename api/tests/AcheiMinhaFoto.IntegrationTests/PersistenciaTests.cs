@@ -20,7 +20,7 @@ public class PersistenciaTests(ApiFactory api)
         var usuario = Usuario.Criar("Ana", Cliente.NovoEmail(), "hash", Perfil.Fotografo, agora);
         var evento = Evento.Criar(usuario.Id, new DadosEvento("Show", new DateOnly(2026, 12, 1), 9.90m), agora);
         evento.Publicar();
-        var foto = Foto.Criar(evento.Id, "a.jpg", "originais/a", "image/jpeg", 10, agora);
+        var foto = Foto.Criar(evento.Id, "a.jpg", "jpg", "image/jpeg", 10, agora);
         var pedido = Pedido.Criar(evento, [foto], "comprador@exemplo.test", agora);
         var consentimento = ConsentimentoLGPD.Registrar(evento.Id, "1.0", "Encontrar fotos", agora);
 
