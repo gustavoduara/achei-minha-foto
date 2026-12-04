@@ -11,3 +11,4 @@
 - [09. Gateway de pagamento atrás de uma interface](0009-gateway-de-pagamento.md)
 - [10. Angular com Angular Material](0010-angular-material.md)
 - [11. Domínio em português e termos técnicos em inglês](0011-idioma.md)
+- [12. Sessão com JWT curto e refresh token rotativo](0012-sessao-com-jwt.md)

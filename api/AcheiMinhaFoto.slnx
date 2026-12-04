@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AcheiMinhaFoto.Api/AcheiMinhaFoto.Api.csproj" />
+    <Project Path="src/AcheiMinhaFoto.Application/AcheiMinhaFoto.Application.csproj" />
+    <Project Path="src/AcheiMinhaFoto.Domain/AcheiMinhaFoto.Domain.csproj" />
+    <Project Path="src/AcheiMinhaFoto.Infrastructure/AcheiMinhaFoto.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcheiMinhaFoto.IntegrationTests/AcheiMinhaFoto.IntegrationTests.csproj" />
+    <Project Path="tests/AcheiMinhaFoto.UnitTests/AcheiMinhaFoto.UnitTests.csproj" />
+  </Folder>
+</Solution>

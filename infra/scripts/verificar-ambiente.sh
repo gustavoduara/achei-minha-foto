@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-docker compose up -d --wait postgres minio rabbitmq
+docker compose up -d --build --wait postgres minio rabbitmq api
 docker compose run --rm minio-buckets
 
 extensao=$(docker compose exec -T postgres sh -c \
@@ -13,5 +13,8 @@ test "$extensao" = "1" || { echo "extensão vector ausente"; exit 1; }
 porta=$(docker compose port minio 9000 | cut -d: -f2)
 status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta}/originais/")
 test "$status" = "403" || { echo "bucket originais respondeu $status em vez de 403"; exit 1; }
+
+porta_api=$(docker compose port api 8080 | cut -d: -f2)
+curl -sf -o /dev/null "http://127.0.0.1:${porta_api}/saude/pronta" || { echo "a api não ficou pronta"; exit 1; }
 
 echo "ambiente ok"
