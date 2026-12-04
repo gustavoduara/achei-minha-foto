@@ -1,0 +1,51 @@
+# segredos
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+
+# .net
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# node / angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# modelos de ia e imagens locais
+*.onnx
+ai-service/modelos/
+ai-service/avaliacao/imagens/
+
+# fotos e arquivos binários grandes
+*.jpg
+*.jpeg
+*.heic
+*.raw
+*.zip
+!docs/imagens/**
+
+# editores e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/
+*.log
+.DS_Store
+Thumbs.db
