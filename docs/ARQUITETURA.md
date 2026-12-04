@@ -1,6 +1,6 @@
 # Arquitetura
 
-Este documento descreve a arquitetura planejada. Cada parte é construída em uma [fase do plano](PLANO.md); hoje existem a infraestrutura local e a API de contas e eventos.
+Este documento descreve a arquitetura planejada. Cada parte é construída em uma [fase do plano](PLANO.md); hoje existem a infraestrutura local e a API de contas, eventos e fotos.
 
 ## Visão geral
 
