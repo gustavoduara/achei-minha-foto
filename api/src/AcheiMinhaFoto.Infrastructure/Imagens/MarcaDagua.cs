@@ -19,8 +19,8 @@ internal static class MarcaDagua
         using var sombra = new SKPaint { Color = SKColors.Black.WithAlpha(70), IsAntialias = true };
         using var frente = new SKPaint { Color = SKColors.White.WithAlpha(120), IsAntialias = true };
 
-        var passoX = fonte.MeasureText(Texto) + fonte.Size * 2;
-        var passoY = fonte.Size * 4;
+        var passoX = fonte.MeasureText(Texto) + fonte.Size * 1.2f;
+        var passoY = fonte.Size * 2.8f;
         var alcance = (float)Math.Sqrt((double)largura * largura + (double)altura * altura) / 2;
 
         canvas.Save();
