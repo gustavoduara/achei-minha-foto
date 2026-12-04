@@ -48,4 +48,8 @@
   <ItemGroup Label="armazenamento">
     <PackageVersion Include="AWSSDK.S3" Version="4.1.3.1" />
   </ItemGroup>
+  <ItemGroup Label="imagens">
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
+  </ItemGroup>
 </Project>

@@ -37,4 +37,9 @@
     <PackageReference Include="AWSSDK.S3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+
 </Project>
