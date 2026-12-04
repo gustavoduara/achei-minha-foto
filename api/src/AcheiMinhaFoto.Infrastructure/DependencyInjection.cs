@@ -1,4 +1,5 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Infrastructure.Armazenamento;
 using AcheiMinhaFoto.Infrastructure.Persistencia;
 using AcheiMinhaFoto.Infrastructure.Persistencia.Repositorios;
 using AcheiMinhaFoto.Infrastructure.Seguranca;
@@ -28,6 +29,12 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddOptions<JwtOptions>()
             .BindConfiguration(JwtOptions.Secao)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IArmazenamento, ArmazenamentoS3>();
+        services.AddOptions<ArmazenamentoOptions>()
+            .BindConfiguration(ArmazenamentoOptions.Secao)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
