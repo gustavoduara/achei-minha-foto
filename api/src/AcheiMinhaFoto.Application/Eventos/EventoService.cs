@@ -1,10 +1,15 @@
 using AcheiMinhaFoto.Application.Abstracoes;
-using AcheiMinhaFoto.Application.Comum;
+using AcheiMinhaFoto.Application.Fotos;
 using AcheiMinhaFoto.Domain.Eventos;
 
 namespace AcheiMinhaFoto.Application.Eventos;
 
-public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade, TimeProvider relogio)
+public class EventoService(
+    IEventoRepository eventos,
+    IFotoRepository fotos,
+    IArmazenamento armazenamento,
+    IUnidadeDeTrabalho unidade,
+    TimeProvider relogio)
 {
     public const int TamanhoMaximoDaPagina = 100;
 
@@ -29,11 +34,11 @@ public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade
     }
 
     public async Task<EventoResponse> ObterAsync(Guid id, Solicitante quem, CancellationToken ct) =>
-        EventoResponse.De(await BuscarDoSolicitanteAsync(id, quem, ct));
+        EventoResponse.De(await eventos.ObterDoSolicitanteAsync(id, quem, ct));
 
     public async Task<EventoResponse> AtualizarAsync(Guid id, EventoRequest request, Solicitante quem, CancellationToken ct)
     {
-        var evento = await BuscarDoSolicitanteAsync(id, quem, ct);
+        var evento = await eventos.ObterDoSolicitanteAsync(id, quem, ct);
         evento.Atualizar(request.ParaDados());
         await unidade.SalvarAsync(ct);
         return EventoResponse.De(evento);
@@ -41,7 +46,7 @@ public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade
 
     public async Task<EventoResponse> PublicarAsync(Guid id, Solicitante quem, CancellationToken ct)
     {
-        var evento = await BuscarDoSolicitanteAsync(id, quem, ct);
+        var evento = await eventos.ObterDoSolicitanteAsync(id, quem, ct);
         evento.Publicar();
         await unidade.SalvarAsync(ct);
         return EventoResponse.De(evento);
@@ -49,7 +54,7 @@ public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade
 
     public async Task<EventoResponse> EncerrarAsync(Guid id, Solicitante quem, CancellationToken ct)
     {
-        var evento = await BuscarDoSolicitanteAsync(id, quem, ct);
+        var evento = await eventos.ObterDoSolicitanteAsync(id, quem, ct);
         evento.Encerrar();
         await unidade.SalvarAsync(ct);
         return EventoResponse.De(evento);
@@ -57,18 +62,14 @@ public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade
 
     public async Task ExcluirAsync(Guid id, Solicitante quem, CancellationToken ct)
     {
-        var evento = await BuscarDoSolicitanteAsync(id, quem, ct);
+        var evento = await eventos.ObterDoSolicitanteAsync(id, quem, ct);
         evento.GarantirQuePodeSerExcluido();
+        // o banco apaga as fotos em cascata, então as chaves são lidas antes
+        var arquivos = await fotos.ListarTodasAsync(evento.Id, ct);
         eventos.Remover(evento);
         await unidade.SalvarAsync(ct);
-    }
 
-    // evento de outra pessoa responde como inexistente, para não confirmar que o id é real
-    private async Task<Evento> BuscarDoSolicitanteAsync(Guid id, Solicitante quem, CancellationToken ct)
-    {
-        var evento = await eventos.ObterPorIdAsync(id, ct);
-        return evento is not null && (quem.EhAdmin || evento.FotografoId == quem.UsuarioId)
-            ? evento
-            : throw new NaoEncontradoException("Evento não encontrado.");
+        foreach (var foto in arquivos)
+            await armazenamento.ExcluirArquivosAsync(foto, ct);
     }
 }

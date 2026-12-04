@@ -16,7 +16,7 @@ public class PedidoTests
         return evento;
     }
 
-    private static Foto FotoDe(Guid eventoId) => Foto.Criar(eventoId, "a.jpg", "chave", "image/jpeg", 10, Agora);
+    private static Foto FotoDe(Guid eventoId) => Foto.Criar(eventoId, "a.jpg", "jpg", "image/jpeg", 10, Agora);
 
     [Fact]
     public void Soma_o_preco_do_evento_sem_repetir_fotos()

@@ -1,4 +1,6 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Infrastructure.Armazenamento;
+using AcheiMinhaFoto.Infrastructure.Imagens;
 using AcheiMinhaFoto.Infrastructure.Persistencia;
 using AcheiMinhaFoto.Infrastructure.Persistencia.Repositorios;
 using AcheiMinhaFoto.Infrastructure.Seguranca;
@@ -22,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IEventoRepository, EventoRepository>();
+        services.AddScoped<IFotoRepository, FotoRepository>();
 
         services.AddSingleton<IHashDeSenha, HashDeSenha>();
         services.AddSingleton<IGeradorDeTokens, GeradorDeTokens>();
@@ -31,7 +34,16 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddHealthChecks().AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"]);
+        services.AddSingleton<IProcessadorDeImagem, ProcessadorDeImagem>();
+        services.AddSingleton<IArmazenamento, ArmazenamentoS3>();
+        services.AddOptions<ArmazenamentoOptions>()
+            .BindConfiguration(ArmazenamentoOptions.Secao)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"])
+            .AddCheck<ArmazenamentoHealthCheck>("armazenamento", tags: ["pronto"]);
 
         return services;
     }

@@ -4,7 +4,6 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 docker compose up -d --build --wait postgres minio rabbitmq api
-docker compose run --rm minio-buckets
 
 extensao=$(docker compose exec -T postgres sh -c \
   'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select 1 from pg_extension where extname = '\''vector'\''"')

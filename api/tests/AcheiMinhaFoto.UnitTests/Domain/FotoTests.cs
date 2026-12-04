@@ -6,10 +6,19 @@ namespace AcheiMinhaFoto.UnitTests.Domain;
 public class FotoTests
 {
     private static Foto Nova(long tamanho = 100) =>
-        Foto.Criar(Guid.NewGuid(), "a.jpg", "originais/a", "image/jpeg", tamanho, DateTimeOffset.UnixEpoch);
+        Foto.Criar(Guid.NewGuid(), "a.jpg", "jpg", "image/jpeg", tamanho, DateTimeOffset.UnixEpoch);
 
     [Fact]
     public void Nasce_pendente() => Assert.Equal(StatusFoto.Pendente, Nova().Status);
+
+    [Fact]
+    public void As_chaves_nao_usam_o_nome_do_arquivo()
+    {
+        var foto = Foto.Criar(Guid.NewGuid(), "../../segredo.png", "png", "image/png", 1, DateTimeOffset.UnixEpoch);
+
+        Assert.Equal($"eventos/{foto.EventoId:N}/{foto.Id:N}.png", foto.ChaveOriginal);
+        Assert.EndsWith($"{foto.Id:N}.jpg", foto.ChaveMiniatura);
+    }
 
     [Fact]
     public void Recusa_arquivo_vazio() => Assert.Throws<RegraDeNegocioException>(() => Nova(0));

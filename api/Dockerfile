@@ -13,8 +13,9 @@ COPY src/ src/
 RUN dotnet publish src/AcheiMinhaFoto.Api -c Release --no-restore -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:21c3f9798416cba4c0576a947c286231cb71ea2884896cb968253f5c9668f930
-# a imagem alpine vem sem dados de cultura, e a validação usa pt-BR
-RUN apk add --no-cache icu-libs icu-data-full
+# a imagem alpine vem sem dados de cultura (a validação usa pt-BR)
+# e sem fontes (a marca d'água é um texto)
+RUN apk add --no-cache icu-libs icu-data-full fontconfig ttf-dejavu
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
 COPY --from=build /app .

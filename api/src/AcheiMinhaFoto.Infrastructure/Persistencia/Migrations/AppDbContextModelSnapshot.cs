@@ -136,11 +136,13 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("ChaveMarcaDagua")
+                        .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
                         .HasColumnName("chave_marca_dagua");
 
                     b.Property<string>("ChaveMiniatura")
+                        .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
                         .HasColumnName("chave_miniatura");

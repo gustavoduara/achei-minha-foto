@@ -1,5 +1,6 @@
 using AcheiMinhaFoto.Application.Abstracoes;
 using AcheiMinhaFoto.Domain.Eventos;
+using AcheiMinhaFoto.Domain.Fotos;
 using AcheiMinhaFoto.Domain.Usuarios;
 
 namespace AcheiMinhaFoto.UnitTests.Fakes;
@@ -68,4 +69,35 @@ internal sealed class EventosEmMemoria : IEventoRepository
     public void Adicionar(Evento evento) => Todos.Add(evento);
 
     public void Remover(Evento evento) => Todos.Remove(evento);
+}
+
+internal sealed class FotosEmMemoria : IFotoRepository
+{
+    public List<Foto> Todas { get; } = [];
+    public HashSet<Guid> Vendidas { get; } = [];
+    public bool FalharAoAdicionar { get; set; }
+
+    public Task<Foto?> ObterAsync(Guid eventoId, Guid fotoId, CancellationToken ct) =>
+        Task.FromResult(Todas.Find(f => f.Id == fotoId && f.EventoId == eventoId));
+
+    public Task<Pagina<Foto>> ListarAsync(Guid eventoId, int numero, int tamanho, CancellationToken ct)
+    {
+        var filtradas = Todas.Where(f => f.EventoId == eventoId).ToList();
+        var itens = filtradas.Skip((numero - 1) * tamanho).Take(tamanho).ToList();
+        return Task.FromResult(new Pagina<Foto>(itens, numero, tamanho, filtradas.Count));
+    }
+
+    public Task<IReadOnlyList<Foto>> ListarTodasAsync(Guid eventoId, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId)]);
+
+    public Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct) => Task.FromResult(Vendidas.Contains(fotoId));
+
+    public void Adicionar(Foto foto)
+    {
+        if (FalharAoAdicionar)
+            throw new InvalidOperationException("falha simulada no banco");
+        Todas.Add(foto);
+    }
+
+    public void Remover(Foto foto) => Todas.Remove(foto);
 }

@@ -4,7 +4,7 @@ Plataforma em que fotógrafos publicam as fotos de um evento e os convidados enc
 
 [![ci](https://github.com/gustavoduara/achei-minha-foto/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavoduara/achei-minha-foto/actions/workflows/ci.yml)
 
-> Projeto em construção, desenvolvido em fases. Já existem a infraestrutura local e a API base: contas, sessão e eventos.
+> Projeto em construção, desenvolvido em fases. Já existem a infraestrutura local e a API: contas, sessão, eventos e envio de fotos com marca d'água.
 
 ## Stack planejada
 
@@ -46,7 +46,7 @@ bash infra/scripts/verificar-ambiente.sh
 
 - [x] Fase 0: fundação
 - [x] Fase 1: API base
-- [ ] Fase 2: upload e armazenamento
+- [x] Fase 2: upload e armazenamento
 - [ ] Fase 3: serviço de IA
 - [ ] Fase 4: processamento assíncrono
 - [ ] Fase 5: LGPD e segurança

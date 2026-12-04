@@ -49,6 +49,17 @@ public class EventoTests
     }
 
     [Fact]
+    public void Evento_encerrado_nao_aceita_fotos()
+    {
+        var evento = Novo();
+        evento.GarantirQueAceitaFotos();
+
+        evento.Encerrar();
+
+        Assert.Throws<RegraDeNegocioException>(evento.GarantirQueAceitaFotos);
+    }
+
+    [Fact]
     public void Atualizar_mantem_o_codigo_de_acesso()
     {
         var evento = Novo();
