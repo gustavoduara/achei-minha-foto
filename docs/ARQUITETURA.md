@@ -1,6 +1,6 @@
 # Arquitetura
 
-Este documento descreve a arquitetura planejada. Cada parte é construída em uma [fase do plano](PLANO.md); hoje existe apenas a infraestrutura local.
+Este documento descreve a arquitetura planejada. Cada parte é construída em uma [fase do plano](PLANO.md); hoje existem a infraestrutura local e a API de contas e eventos.
 
 ## Visão geral
 
@@ -76,3 +76,18 @@ sequenceDiagram
   I-->>A: fotos ordenadas por similaridade
   A-->>C: galeria com marca d'água
 ```
+
+## Modelo de dados
+
+```mermaid
+erDiagram
+  USUARIO ||--o{ REFRESH_TOKEN : possui
+  USUARIO ||--o{ EVENTO : fotografa
+  EVENTO ||--o{ FOTO : contem
+  EVENTO ||--o{ PEDIDO : recebe
+  EVENTO ||--o{ CONSENTIMENTO_LGPD : registra
+  PEDIDO ||--|{ ITEM_PEDIDO : tem
+  FOTO ||--o{ ITEM_PEDIDO : vendida_em
+```
+
+Os embeddings não aparecem aqui porque pertencem ao schema do serviço de IA.
