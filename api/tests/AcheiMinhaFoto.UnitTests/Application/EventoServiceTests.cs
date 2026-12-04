@@ -16,7 +16,8 @@ public class EventoServiceTests
     private readonly Solicitante _outro = new(Guid.NewGuid(), EhAdmin: false);
     private readonly Solicitante _admin = new(Guid.NewGuid(), EhAdmin: true);
 
-    public EventoServiceTests() => _servico = new(_eventos, new UnidadeEmMemoria(), new RelogioFalso());
+    public EventoServiceTests() =>
+        _servico = new(_eventos, new FotosEmMemoria(), new ArmazenamentoEmMemoria(), new UnidadeEmMemoria(), new RelogioFalso());
 
     [Fact]
     public async Task Outro_fotografo_nao_ve_nem_altera_o_evento()

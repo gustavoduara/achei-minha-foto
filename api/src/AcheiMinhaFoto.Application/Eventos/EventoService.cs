@@ -1,9 +1,15 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Application.Fotos;
 using AcheiMinhaFoto.Domain.Eventos;
 
 namespace AcheiMinhaFoto.Application.Eventos;
 
-public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade, TimeProvider relogio)
+public class EventoService(
+    IEventoRepository eventos,
+    IFotoRepository fotos,
+    IArmazenamento armazenamento,
+    IUnidadeDeTrabalho unidade,
+    TimeProvider relogio)
 {
     public const int TamanhoMaximoDaPagina = 100;
 
@@ -58,7 +64,12 @@ public class EventoService(IEventoRepository eventos, IUnidadeDeTrabalho unidade
     {
         var evento = await eventos.ObterDoSolicitanteAsync(id, quem, ct);
         evento.GarantirQuePodeSerExcluido();
+        // o banco apaga as fotos em cascata, então as chaves são lidas antes
+        var arquivos = await fotos.ListarTodasAsync(evento.Id, ct);
         eventos.Remover(evento);
         await unidade.SalvarAsync(ct);
+
+        foreach (var foto in arquivos)
+            await armazenamento.ExcluirArquivosAsync(foto, ct);
     }
 }
