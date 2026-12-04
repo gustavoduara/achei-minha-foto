@@ -32,4 +32,7 @@
   <ItemGroup Label="api">
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
   </ItemGroup>
+  <ItemGroup Label="observabilidade">
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
 </Project>

@@ -4,8 +4,13 @@ using AcheiMinhaFoto.Api.Erros;
 using AcheiMinhaFoto.Api.Inicializacao;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSerilog((_, log) => log
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext());
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
@@ -19,6 +24,7 @@ builder.Services.AddAutenticacaoJwt();
 
 var app = builder.Build();
 
+app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
