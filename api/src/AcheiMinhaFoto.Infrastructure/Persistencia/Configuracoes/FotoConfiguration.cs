@@ -16,7 +16,10 @@ internal sealed class FotoConfiguration : IEntityTypeConfiguration<Foto>
         builder.Property(f => f.ChaveMarcaDagua).HasMaxLength(300);
         builder.Property(f => f.TipoConteudo).HasMaxLength(100);
         builder.Property(f => f.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(f => f.MotivoDaFalha).HasMaxLength(Foto.TamanhoMaximoMotivoDaFalha);
         builder.HasIndex(f => new { f.EventoId, f.Status });
+        // a varredura de recuperação procura por estado e antiguidade
+        builder.HasIndex(f => new { f.Status, f.StatusAlteradoEm });
         builder.HasOne<Evento>().WithMany().HasForeignKey(f => f.EventoId).OnDelete(DeleteBehavior.Cascade);
     }
 }
