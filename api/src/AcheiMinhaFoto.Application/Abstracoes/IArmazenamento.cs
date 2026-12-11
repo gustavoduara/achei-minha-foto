@@ -12,6 +12,9 @@ public interface IArmazenamento
 {
     Task EnviarAsync(Repositorio repositorio, string chave, Stream conteudo, string tipoConteudo, CancellationToken ct);
 
+    /// <exception cref="FileNotFoundException">O arquivo não existe.</exception>
+    Task<byte[]> BaixarAsync(Repositorio repositorio, string chave, CancellationToken ct);
+
     /// <summary>Excluir um arquivo que não existe não é erro.</summary>
     Task ExcluirAsync(Repositorio repositorio, string chave, CancellationToken ct);
 
