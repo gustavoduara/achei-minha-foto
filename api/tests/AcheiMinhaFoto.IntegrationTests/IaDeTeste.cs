@@ -54,9 +54,32 @@ public sealed class IaDeTeste : IServicoDeIa
         return Task.CompletedTask;
     }
 
-    public Task ExcluirEventoAsync(Guid eventoId, CancellationToken ct)
+    public Task<int> ExcluirEventoAsync(Guid eventoId, CancellationToken ct)
     {
         _eventosApagados[eventoId] = 0;
-        return Task.CompletedTask;
+        return Task.FromResult(_rostosPorEvento.GetValueOrDefault(eventoId));
+    }
+
+    private readonly ConcurrentDictionary<Guid, int> _rostosPorEvento = new();
+
+    /// <summary>Fotos que a busca devolve para o evento, na ordem; o teste decide quem "parece" com a selfie.</summary>
+    public ConcurrentDictionary<Guid, List<FotoEncontrada>> Encontradas { get; } = new();
+
+    public int RostosDoTitular { get; set; } = 1;
+    public ConcurrentBag<(Guid Evento, int Bytes)> Buscas { get; } = [];
+    public ConcurrentBag<(Guid Evento, int Bytes)> ExclusoesDoTitular { get; } = [];
+
+    public void DefinirRostosDoEvento(Guid eventoId, int rostos) => _rostosPorEvento[eventoId] = rostos;
+
+    public Task<IReadOnlyList<FotoEncontrada>> BuscarAsync(Guid eventoId, byte[] selfie, CancellationToken ct)
+    {
+        Buscas.Add((eventoId, selfie.Length));
+        return Task.FromResult<IReadOnlyList<FotoEncontrada>>(Encontradas.TryGetValue(eventoId, out var lista) ? [.. lista] : []);
+    }
+
+    public Task<int> ExcluirRostosDoTitularAsync(Guid eventoId, byte[] selfie, CancellationToken ct)
+    {
+        ExclusoesDoTitular.Add((eventoId, selfie.Length));
+        return Task.FromResult(RostosDoTitular);
     }
 }
