@@ -1,9 +1,14 @@
 using Amazon.S3;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using AcheiMinhaFoto.Application.Indexacao;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
+using Testcontainers.RabbitMq;
 
 namespace AcheiMinhaFoto.IntegrationTests;
 
@@ -15,6 +20,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     // mesma imagem do compose
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd").Build();
+
+    // mesma imagem do compose
+    private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder("rabbitmq:4-management-alpine@sha256:74a59d9520d8b80f11871ba942e8a63645050b6500b5b74c22475c91ac4ad089")
+        .WithUsername("fila-de-teste").WithPassword("senha-da-fila-de-teste").Build();
+
+    /// <summary>A IA dos testes: sempre disponível, com falhas que cada teste liga e desliga por evento.</summary>
+    public IaDeTeste Ia { get; } = new();
+
+    /// <summary>Esperas curtas para que os testes de retentativa não demorem.</summary>
+    public const int EsperaDeRetentativaEmSegundos = 1;
 
     private const string ChaveMinio = "teste";
     private const string SegredoMinio = "segredo-de-teste-123";
@@ -41,11 +56,25 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("AdminInicial:Email", AdminEmail);
         builder.UseSetting("AdminInicial:Senha", AdminSenha);
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        builder.UseSetting("Ia:Url", "http://ia.invalido.test");
+        builder.UseSetting("Ia:ChaveApi", "chave-da-ia-usada-apenas-nos-testes-123456");
+        builder.UseSetting("RabbitMq:Host", _rabbit.Hostname);
+        builder.UseSetting("RabbitMq:Porta", _rabbit.GetMappedPublicPort(5672).ToString());
+        builder.UseSetting("RabbitMq:Usuario", "fila-de-teste");
+        builder.UseSetting("RabbitMq:Senha", "senha-da-fila-de-teste");
+        for (var i = 0; i < 3; i++)
+            builder.UseSetting($"RabbitMq:EsperasEmSegundos:{i}", EsperaDeRetentativaEmSegundos.ToString());
+
+        builder.ConfigureTestServices(servicos =>
+        {
+            servicos.RemoveAll<IServicoDeIa>();
+            servicos.AddSingleton<IServicoDeIa>(Ia);
+        });
     }
 
     public async Task InitializeAsync()
     {
-        await Task.WhenAll(_postgres.StartAsync(), _minio.StartAsync());
+        await Task.WhenAll(_postgres.StartAsync(), _minio.StartAsync(), _rabbit.StartAsync());
 
         using var s3 = new AmazonS3Client(ChaveMinio, SegredoMinio,
             new AmazonS3Config { ServiceURL = EnderecoMinio, ForcePathStyle = true });
@@ -58,6 +87,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await DisposeAsync();
         await _postgres.DisposeAsync();
         await _minio.DisposeAsync();
+        await _rabbit.DisposeAsync();
     }
 }
 
