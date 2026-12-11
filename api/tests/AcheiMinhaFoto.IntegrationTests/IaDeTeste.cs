@@ -71,14 +71,21 @@ public sealed class IaDeTeste : IServicoDeIa
 
     public void DefinirRostosDoEvento(Guid eventoId, int rostos) => _rostosPorEvento[eventoId] = rostos;
 
+    /// <summary>Faz a busca e a exclusão do titular do evento falharem com este erro.</summary>
+    public ConcurrentDictionary<Guid, Exception> FalhasNaSelfie { get; } = new();
+
     public Task<IReadOnlyList<FotoEncontrada>> BuscarAsync(Guid eventoId, byte[] selfie, CancellationToken ct)
     {
+        if (FalhasNaSelfie.TryGetValue(eventoId, out var falha))
+            throw falha;
         Buscas.Add((eventoId, selfie.Length));
         return Task.FromResult<IReadOnlyList<FotoEncontrada>>(Encontradas.TryGetValue(eventoId, out var lista) ? [.. lista] : []);
     }
 
     public Task<int> ExcluirRostosDoTitularAsync(Guid eventoId, byte[] selfie, CancellationToken ct)
     {
+        if (FalhasNaSelfie.TryGetValue(eventoId, out var falha))
+            throw falha;
         ExclusoesDoTitular.Add((eventoId, selfie.Length));
         return Task.FromResult(RostosDoTitular);
     }
