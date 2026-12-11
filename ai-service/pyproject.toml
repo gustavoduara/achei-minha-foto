@@ -20,3 +20,7 @@ markers = [
     "integracao: usa Docker (PostgreSQL com pgvector)",
     "modelo: usa o modelo real de reconhecimento, que precisa ser baixado",
 ]
+
+[tool.ruff.lint.flake8-bugbear]
+# o padrão do FastAPI usa estas chamadas como valor padrão dos parâmetros
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form", "fastapi.Header"]
