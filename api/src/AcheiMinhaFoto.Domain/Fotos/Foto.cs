@@ -5,6 +5,7 @@ namespace AcheiMinhaFoto.Domain.Fotos;
 public class Foto : Entidade
 {
     public const int TamanhoMaximoNomeOriginal = 255;
+    public const int TamanhoMaximoMotivoDaFalha = 500;
 
     public Guid EventoId { get; private set; }
     public string NomeOriginal { get; private set; } = null!;
@@ -15,6 +16,11 @@ public class Foto : Entidade
     public long TamanhoBytes { get; private set; }
     public StatusFoto Status { get; private set; }
     public int QuantidadeRostos { get; private set; }
+
+    /// <summary>Quando o estado mudou pela última vez; a varredura usa isto para achar fotos paradas.</summary>
+    public DateTimeOffset StatusAlteradoEm { get; private set; }
+
+    public string? MotivoDaFalha { get; private set; }
 
     private Foto() { }
 
@@ -32,6 +38,7 @@ public class Foto : Entidade
             TamanhoBytes = tamanhoBytes,
             Status = StatusFoto.Pendente,
             CriadoEm = agora,
+            StatusAlteradoEm = agora,
         };
         var prefixo = $"eventos/{eventoId:N}/{foto.Id:N}";
         foto.ChaveOriginal = $"{prefixo}.{extensao}";
@@ -40,25 +47,46 @@ public class Foto : Entidade
         return foto;
     }
 
-    public void IniciarProcessamento()
+    /// <summary>Pode ser chamado de novo em caso de nova tentativa; só uma foto já indexada é recusada.</summary>
+    public void IniciarProcessamento(DateTimeOffset agora)
     {
         if (Status == StatusFoto.Indexada)
             throw new RegraDeNegocioException("A foto já foi indexada.");
-        Status = StatusFoto.Processando;
+        MudarPara(StatusFoto.Processando, agora);
     }
 
-    public void ConcluirIndexacao(int quantidadeRostos)
+    public void ConcluirIndexacao(int quantidadeRostos, DateTimeOffset agora)
     {
         if (Status != StatusFoto.Processando)
             throw new RegraDeNegocioException("A foto não está em processamento.");
         ArgumentOutOfRangeException.ThrowIfNegative(quantidadeRostos);
         QuantidadeRostos = quantidadeRostos;
-        Status = StatusFoto.Indexada;
+        MotivoDaFalha = null;
+        MudarPara(StatusFoto.Indexada, agora);
     }
 
-    public void RegistrarFalha()
+    /// <summary>Uma foto já indexada não volta a falhar: o resultado bom vale mais que o erro tardio.</summary>
+    public void RegistrarFalha(string motivo, DateTimeOffset agora)
     {
-        if (Status != StatusFoto.Indexada)
-            Status = StatusFoto.Falhou;
+        if (Status == StatusFoto.Indexada)
+            return;
+        var limpo = string.IsNullOrWhiteSpace(motivo) ? "Falha sem detalhes." : motivo.Trim();
+        MotivoDaFalha = limpo.Length > TamanhoMaximoMotivoDaFalha ? limpo[..TamanhoMaximoMotivoDaFalha] : limpo;
+        MudarPara(StatusFoto.Falhou, agora);
+    }
+
+    /// <summary>Volta uma foto que falhou para a fila de processamento.</summary>
+    public void Reenfileirar(DateTimeOffset agora)
+    {
+        if (Status != StatusFoto.Falhou)
+            throw new RegraDeNegocioException("Só é possível reprocessar uma foto que falhou.");
+        MotivoDaFalha = null;
+        MudarPara(StatusFoto.Pendente, agora);
+    }
+
+    private void MudarPara(StatusFoto novo, DateTimeOffset agora)
+    {
+        Status = novo;
+        StatusAlteradoEm = agora;
     }
 }
