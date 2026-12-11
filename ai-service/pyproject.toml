@@ -10,6 +10,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "N"]
+# nomes em português: "ErroDeNegocio" não precisa do sufixo Error
+ignore = ["N818"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
