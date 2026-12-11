@@ -13,7 +13,7 @@ public interface IFotoRepository
     /// <summary>Fotos de um evento em determinado estado, já rastreadas para alteração.</summary>
     Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct);
 
-    /// <summary>Fotos pendentes ou em processamento que pararam, sem rastrear alterações.</summary>
+    /// <summary>Fotos pendentes ou em processamento que pararam, já rastreadas para alteração.</summary>
     Task<IReadOnlyList<Foto>> ListarParaRecuperacaoAsync(
         DateTimeOffset pendentesAntesDe, DateTimeOffset processandoAntesDe, int limite, CancellationToken ct);
 

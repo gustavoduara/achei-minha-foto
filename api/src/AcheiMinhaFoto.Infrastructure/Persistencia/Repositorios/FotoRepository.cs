@@ -18,7 +18,7 @@ internal sealed class FotoRepository(AppDbContext db) : IFotoRepository
 
     public async Task<IReadOnlyList<Foto>> ListarParaRecuperacaoAsync(
         DateTimeOffset pendentesAntesDe, DateTimeOffset processandoAntesDe, int limite, CancellationToken ct) =>
-        await db.Set<Foto>().AsNoTracking()
+        await db.Set<Foto>()
             .Where(f => (f.Status == StatusFoto.Pendente && f.StatusAlteradoEm < pendentesAntesDe)
                      || (f.Status == StatusFoto.Processando && f.StatusAlteradoEm < processandoAntesDe))
             .OrderBy(f => f.StatusAlteradoEm)
