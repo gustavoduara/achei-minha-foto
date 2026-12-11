@@ -3,6 +3,7 @@ using AcheiMinhaFoto.Application.Autenticacao;
 using AcheiMinhaFoto.Application.Eventos;
 using AcheiMinhaFoto.Application.Fotos;
 using AcheiMinhaFoto.Application.Indexacao;
+using AcheiMinhaFoto.Application.Lgpd;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,6 +22,11 @@ public static class DependencyInjection
         services.AddScoped<IndexadorDeFotos>();
         services.AddScoped<RecuperadorDeFotos>();
         services.AddScoped<ProcessamentoDeFotosService>();
+        services.AddScoped<ValidadorDeConsentimento>();
+        services.AddScoped<ConsentimentoService>();
+        services.AddScoped<BuscaPorSelfieService>();
+        services.AddScoped<ExclusaoDoTitularService>();
+        services.AddScoped<RetencaoDeBiometriaService>();
 
         return services;
     }
