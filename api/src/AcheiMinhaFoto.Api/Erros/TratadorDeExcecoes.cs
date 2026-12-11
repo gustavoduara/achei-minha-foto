@@ -1,4 +1,5 @@
 using AcheiMinhaFoto.Application.Comum;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Domain.Comum;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
@@ -21,6 +22,9 @@ internal sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogg
                 Title = "Há campos inválidos.",
             },
             RegraDeNegocioException => Criar(StatusCodes.Status422UnprocessableEntity, exception.Message),
+            AcessoNegadoException => Criar(StatusCodes.Status403Forbidden, exception.Message),
+            // a IA caiu ou está ocupada: nada a corrigir no pedido, só tentar de novo
+            FalhaTemporariaException => Criar(StatusCodes.Status503ServiceUnavailable, "O reconhecimento de rostos está indisponível agora. Tente novamente em instantes."),
             NaoAutorizadoException => Criar(StatusCodes.Status401Unauthorized, exception.Message),
             NaoEncontradoException => Criar(StatusCodes.Status404NotFound, exception.Message),
             ConflitoException => Criar(StatusCodes.Status409Conflict, exception.Message),

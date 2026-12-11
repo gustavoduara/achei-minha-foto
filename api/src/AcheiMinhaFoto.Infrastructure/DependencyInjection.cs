@@ -3,6 +3,7 @@ using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Infrastructure.Armazenamento;
 using AcheiMinhaFoto.Infrastructure.Ia;
 using AcheiMinhaFoto.Infrastructure.Imagens;
+using AcheiMinhaFoto.Infrastructure.Lgpd;
 using AcheiMinhaFoto.Infrastructure.Mensageria;
 using AcheiMinhaFoto.Infrastructure.Persistencia;
 using AcheiMinhaFoto.Infrastructure.Persistencia.Repositorios;
@@ -71,6 +72,9 @@ public static class DependencyInjection
         services.AddSingleton<IFilaDeIndexacao>(provider => provider.GetRequiredService<PublicadorDeIndexacao>());
         services.AddHostedService<ConsumidorDeIndexacao>();
         services.AddHostedService<VarreduraDeRecuperacao>();
+
+        services.AddOptions<LgpdOptions>().BindConfiguration(LgpdOptions.Secao).ValidateDataAnnotations().ValidateOnStart();
+        services.AddHostedService<RetencaoDeBiometriaJob>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"])
