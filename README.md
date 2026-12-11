@@ -50,7 +50,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [x] Fase 2: upload e armazenamento
 - [x] Fase 3: serviço de IA ([precisão medida](docs/PRECISAO.md))
 - [x] Fase 4: processamento assíncrono (fila, retentativas, fila de mortas e progresso em tempo real)
-- [ ] Fase 5: LGPD e segurança
+- [x] Fase 5: LGPD e segurança ([política e tratamento de dados](docs/LGPD.md))
 - [ ] Fase 6: front-end do fotógrafo
 - [ ] Fase 7: front-end público
 - [ ] Fase 8: pagamento e entrega
@@ -62,6 +62,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [Plano por fases](docs/PLANO.md)
 - [API: endpoints, testes e migrations](api/README.md)
 - [Arquitetura](docs/ARQUITETURA.md)
+- [LGPD: dados tratados, direitos e retenção](docs/LGPD.md)
 - [Decisões de arquitetura](docs/adr/README.md)
 
 ## Aviso sobre o modelo de IA

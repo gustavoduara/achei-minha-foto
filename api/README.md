@@ -31,6 +31,10 @@
 | `POST /api/eventos/{id}/fotos/{fotoId}/reprocessar` | Reprocessar uma foto que falhou |
 | `POST /api/eventos/{id}/processamento/reprocessar` | Reprocessar todas as que falharam |
 | Hub `/hubs/progresso` | SignalR: `EntrarNoEvento(id)` e evento `ProgressoAtualizado` |
+| `POST /api/publico/eventos/{codigo}/consentimentos` | Convidado aceita o termo e recebe o comprovante (sem login) |
+| `POST /api/publico/eventos/{codigo}/busca` | Busca por selfie (campo `selfie`) com o cabeçalho `X-Consentimento` |
+| `POST /api/publico/eventos/{codigo}/exclusao` | Titular pede a exclusão dos próprios rostos (selfie + `X-Consentimento`) |
+| `DELETE /api/publico/consentimentos` | Revoga o consentimento (`X-Consentimento`) |
 | `GET /saude/viva`, `GET /saude/pronta` | Health checks |
 
 Um evento de outro fotógrafo responde `404`. Erros seguem o formato ProblemDetails (RFC 9457).
@@ -44,6 +48,21 @@ Até 20 arquivos por vez, de até 15 MB e 50 megapixels cada, em JPEG, PNG ou We
 Cada foto aceita vira uma mensagem no RabbitMQ; um consumidor dentro da API chama o serviço de IA e marca a foto como `Indexada`. A IA fora do ar não perde fotos: há retentativas com espera crescente (5 s, 30 s, 2 min), fila de mortas e reprocessamento manual. Veja [a arquitetura](../docs/ARQUITETURA.md#fluxo-de-indexação). Painel do broker: <http://localhost:15672>, filas `indexacao.*`.
 
 Configuração (variáveis `Ia__*` e `RabbitMq__*`): `Ia__Url`, `Ia__ChaveApi` (a mesma `IA_CHAVE_API` do serviço de IA), `RabbitMq__Host`, `RabbitMq__Usuario`, `RabbitMq__Senha`. O compose já preenche tudo.
+
+## LGPD e segurança
+
+O convidado não tem conta: identifica o evento pelo código de acesso e prova o consentimento com o comprovante (`X-Consentimento`). Sem ele, ou com o de outro evento ou revogado, a busca responde `403` e a IA nem é chamada. A selfie só existe em memória. Ao fim da retenção do evento um job apaga os rostos e grava a auditoria. Detalhes em [docs/LGPD.md](../docs/LGPD.md) e no [ADR 17](../docs/adr/0017-lgpd-consentimento-e-retencao.md).
+
+| Configuração | Padrão | Para quê |
+|---|---|---|
+| `Limites__PublicoPorMinuto` | 20 | requisições por IP nas rotas públicas |
+| `Limites__AutenticacaoPorMinuto` | 10 | cadastro, login e renovação por IP |
+| `Limites__GlobalPorMinuto` | 600 | teto geral por IP (a saúde não conta) |
+| `Cors__Origens__0` | vazio | origem do front-end; vazio bloqueia qualquer outra |
+| `Proxy__Confiaveis__0` | vazio | IP do proxy reverso, para ler `X-Forwarded-For` |
+| `Lgpd__IntervaloDaRetencaoEmMinutos` | 60 | de quanto em quanto tempo procurar rostos vencidos |
+
+Fora do ambiente de desenvolvimento a API se recusa a subir com os valores `troque-...` do `.env.example`.
 
 ## Testes
 

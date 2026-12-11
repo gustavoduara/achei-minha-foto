@@ -22,6 +22,43 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AcheiMinhaFoto.Domain.Auditoria.RegistroDeAuditoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ConsentimentoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("consentimento_id");
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid>("EventoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("evento_id");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantidade");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tipo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_auditoria_lgpd");
+
+                    b.HasIndex("EventoId", "CriadoEm")
+                        .HasDatabaseName("ix_auditoria_lgpd_evento_id_criado_em");
+
+                    b.ToTable("auditoria_lgpd", (string)null);
+                });
+
             modelBuilder.Entity("AcheiMinhaFoto.Domain.Consentimentos.ConsentimentoLGPD", b =>
                 {
                     b.Property<Guid>("Id")
@@ -46,6 +83,13 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revogado_em");
 
+                    b.Property<string>("SegredoHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("segredo_hash")
+                        .IsFixedLength();
+
                     b.Property<string>("VersaoTermo")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -66,6 +110,10 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("BiometriaExcluidaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("biometria_excluida_em");
 
                     b.Property<string>("CodigoAcesso")
                         .IsRequired()

@@ -1,0 +1,90 @@
+using AcheiMinhaFoto.Api.Seguranca;
+using AcheiMinhaFoto.Application.Lgpd;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace AcheiMinhaFoto.Api.Controllers;
+
+/// <summary>
+/// Rotas do convidado, que não tem conta. O evento é identificado pelo código de acesso e a prova de que a
+/// pessoa consentiu é o comprovante, enviado no cabeçalho <c>X-Consentimento</c>.
+/// </summary>
+[ApiController]
+[Route("api/publico")]
+[AllowAnonymous]
+[EnableRateLimiting(LimitesDeRequisicao.PoliticaPublica)]
+[Produces("application/json")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+public class PublicoController(
+    ConsentimentoService consentimentos,
+    BuscaPorSelfieService busca,
+    ExclusaoDoTitularService exclusao) : ControllerBase
+{
+    public const string CabecalhoDoConsentimento = "X-Consentimento";
+
+    /// <summary>Registra o aceite do termo de privacidade do evento e devolve o comprovante.</summary>
+    /// <remarks>
+    /// O comprovante aparece só nesta resposta e não pode ser recuperado: quem o perde não consegue revogar
+    /// o consentimento por conta própria. O corpo da requisição é vazio; aceitar o termo é chamar esta rota.
+    /// </remarks>
+    [HttpPost("eventos/{codigoAcesso}/consentimentos")]
+    [ProducesResponseType<ConsentimentoResponse>(StatusCodes.Status201Created)]
+    public async Task<ActionResult<ConsentimentoResponse>> Consentir(string codigoAcesso, CancellationToken ct)
+    {
+        var resposta = await consentimentos.RegistrarAsync(codigoAcesso, ct);
+        return StatusCode(StatusCodes.Status201Created, resposta);
+    }
+
+    /// <summary>Revoga o consentimento. Repetir não tem efeito.</summary>
+    [HttpDelete("consentimentos")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Revogar([FromHeader(Name = CabecalhoDoConsentimento)] string? comprovante, CancellationToken ct)
+    {
+        await consentimentos.RevogarAsync(comprovante, ct);
+        return NoContent();
+    }
+
+    /// <summary>Encontra as fotos do evento em que a pessoa da selfie aparece.</summary>
+    /// <remarks>
+    /// A selfie é comparada em memória e descartada. As fotos vêm sempre com marca d'água.
+    /// Sem comprovante válido para este evento a resposta é 403.
+    /// </remarks>
+    [HttpPost("eventos/{codigoAcesso}/busca")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
+    [RequestFormLimits(MultipartBodyLengthLimit = LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
+    [ProducesResponseType<BuscaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<BuscaResponse>> Buscar(
+        string codigoAcesso,
+        IFormFile selfie,
+        [FromHeader(Name = CabecalhoDoConsentimento)] string? comprovante,
+        CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store";
+        return await busca.BuscarAsync(codigoAcesso, comprovante, new SelfieRecebida(selfie.Length, selfie.OpenReadStream), ct);
+    }
+
+    /// <summary>Pede a exclusão dos próprios rostos do evento e revoga o consentimento.</summary>
+    /// <remarks>Apaga só os rostos parecidos com a selfie; os de outras pessoas nas mesmas fotos continuam.</remarks>
+    [HttpPost("eventos/{codigoAcesso}/exclusao")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
+    [RequestFormLimits(MultipartBodyLengthLimit = LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
+    [ProducesResponseType<ExclusaoDoTitularResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<ExclusaoDoTitularResponse>> Excluir(
+        string codigoAcesso,
+        IFormFile selfie,
+        [FromHeader(Name = CabecalhoDoConsentimento)] string? comprovante,
+        CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store";
+        return await exclusao.SolicitarAsync(codigoAcesso, comprovante, new SelfieRecebida(selfie.Length, selfie.OpenReadStream), ct);
+    }
+}

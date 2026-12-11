@@ -21,6 +21,12 @@ public class Evento : Entidade
     public string CodigoAcesso { get; private set; } = null!;
     public StatusEvento Status { get; private set; }
 
+    /// <summary>Quando os rostos do evento foram apagados da IA; a busca fecha nesse momento.</summary>
+    public DateTimeOffset? BiometriaExcluidaEm { get; private set; }
+
+    /// <summary>Só eventos publicados, com os rostos ainda guardados, podem ser pesquisados por selfie.</summary>
+    public bool AceitaBusca => Status == StatusEvento.Publicado && BiometriaExcluidaEm is null;
+
     /// <summary>A partir deste dia os dados biométricos do evento devem ser apagados.</summary>
     public DateOnly ExcluirBiometriaEm => Data.AddDays(DiasRetencao);
 
@@ -53,6 +59,10 @@ public class Evento : Entidade
 
     public void Encerrar() => Status = StatusEvento.Encerrado;
 
+    public bool BiometriaVenceu(DateOnly hoje) => BiometriaExcluidaEm is null && ExcluirBiometriaEm <= hoje;
+
+    public void MarcarBiometriaExcluida(DateTimeOffset agora) => BiometriaExcluidaEm ??= agora;
+
     /// <summary>Depois de publicado pode haver compras, então o evento só pode ser encerrado.</summary>
     public void GarantirQuePodeSerExcluido()
     {
@@ -64,6 +74,8 @@ public class Evento : Entidade
     {
         if (Status == StatusEvento.Encerrado)
             throw new RegraDeNegocioException("Um evento encerrado não aceita novas fotos.");
+        if (BiometriaExcluidaEm is not null)
+            throw new RegraDeNegocioException("Os dados biométricos deste evento já foram apagados; não é possível enviar novas fotos.");
     }
 
     private void GarantirNaoEncerrado()

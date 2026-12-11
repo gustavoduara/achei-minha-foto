@@ -3,6 +3,7 @@ using AcheiMinhaFoto.Api.Autenticacao;
 using AcheiMinhaFoto.Api.Erros;
 using AcheiMinhaFoto.Api.Inicializacao;
 using AcheiMinhaFoto.Api.Progresso;
+using AcheiMinhaFoto.Api.Seguranca;
 using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+ConferenciaDeSegredos.Exigir(builder.Configuration, builder.Environment);
 
 builder.Services.AddSerilog((_, log) => log
     .ReadFrom.Configuration(builder.Configuration)
@@ -34,11 +36,20 @@ builder.Services
     // mesma forma dos enums da API REST: texto, não número
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<INotificadorDeProgresso, NotificadorSignalR>();
+builder.Services.AddLimitesDeRequisicao();
+builder.Services.AddCorsDoFrontEnd(builder.Configuration);
+builder.Services.AddProxyConfiavel(builder.Configuration);
+builder.Services.AddHsts(opcoes => opcoes.MaxAge = TimeSpan.FromDays(365));
 
 var app = builder.Build();
 
+app.UseProxyConfiavel();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
+app.UseCabecalhosDeSeguranca();
+// o navegador só aceita HTTPS depois da primeira visita; o cabeçalho só é enviado em respostas HTTPS
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
@@ -46,6 +57,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors(CorsSetup.Politica);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

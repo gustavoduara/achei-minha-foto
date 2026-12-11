@@ -9,6 +9,16 @@ internal sealed class EventoRepository(AppDbContext db) : IEventoRepository
     public Task<Evento?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         db.Set<Evento>().FirstOrDefaultAsync(e => e.Id == id, ct);
 
+    public Task<Evento?> ObterPorCodigoAsync(string codigoAcesso, CancellationToken ct) =>
+        db.Set<Evento>().FirstOrDefaultAsync(e => e.CodigoAcesso == codigoAcesso, ct);
+
+    public async Task<IReadOnlyList<Evento>> ListarComBiometriaVencidaAsync(DateOnly hoje, int limite, CancellationToken ct) =>
+        await db.Set<Evento>()
+            .Where(e => e.BiometriaExcluidaEm == null && e.Data.AddDays(e.DiasRetencao) <= hoje)
+            .OrderBy(e => e.Data)
+            .Take(limite)
+            .ToListAsync(ct);
+
     public async Task<Pagina<Evento>> ListarAsync(Guid? fotografoId, int numero, int tamanho, CancellationToken ct)
     {
         var consulta = db.Set<Evento>().AsNoTracking();

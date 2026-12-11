@@ -13,6 +13,11 @@ internal sealed class FotoRepository(AppDbContext db) : IFotoRepository
     public Task<Foto?> ObterPorIdAsync(Guid fotoId, CancellationToken ct) =>
         db.Set<Foto>().FirstOrDefaultAsync(f => f.Id == fotoId, ct);
 
+    public async Task<IReadOnlyList<Foto>> ListarIndexadasPorIdsAsync(Guid eventoId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
+        await db.Set<Foto>().AsNoTracking()
+            .Where(f => f.EventoId == eventoId && f.Status == StatusFoto.Indexada && ids.Contains(f.Id))
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct) =>
         await db.Set<Foto>().Where(f => f.EventoId == eventoId && f.Status == status).OrderBy(f => f.CriadoEm).ToListAsync(ct);
 
