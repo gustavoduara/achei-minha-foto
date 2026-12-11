@@ -20,6 +20,51 @@ public class EventoTests
         Assert.Equal(new DateOnly(2027, 1, 9), evento.ExcluirBiometriaEm);
     }
 
+    [Fact]
+    public void So_aceita_busca_publicado_e_com_a_biometria_guardada()
+    {
+        var evento = Novo();
+        Assert.False(evento.AceitaBusca);
+
+        evento.Publicar();
+        Assert.True(evento.AceitaBusca);
+
+        evento.MarcarBiometriaExcluida(Agora);
+        Assert.False(evento.AceitaBusca);
+    }
+
+    [Fact]
+    public void Biometria_vence_na_data_de_retencao_e_so_uma_vez()
+    {
+        var evento = Novo();
+
+        Assert.False(evento.BiometriaVenceu(new DateOnly(2027, 1, 8)));
+        Assert.True(evento.BiometriaVenceu(new DateOnly(2027, 1, 9)));
+
+        evento.MarcarBiometriaExcluida(Agora);
+        Assert.False(evento.BiometriaVenceu(new DateOnly(2027, 1, 9)));
+    }
+
+    [Fact]
+    public void Marcar_a_biometria_excluida_duas_vezes_mantem_a_primeira_data()
+    {
+        var evento = Novo();
+
+        evento.MarcarBiometriaExcluida(Agora);
+        evento.MarcarBiometriaExcluida(Agora.AddDays(3));
+
+        Assert.Equal(Agora, evento.BiometriaExcluidaEm);
+    }
+
+    [Fact]
+    public void Nao_recebe_fotos_depois_que_a_biometria_foi_apagada()
+    {
+        var evento = Novo();
+        evento.MarcarBiometriaExcluida(Agora);
+
+        Assert.Throws<RegraDeNegocioException>(evento.GarantirQueAceitaFotos);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
