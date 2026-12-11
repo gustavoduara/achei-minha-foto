@@ -44,3 +44,23 @@ jobs:
         run: dotnet build api --no-restore -c Release
       - name: testar
         run: dotnet test api --no-build -c Release
+
+  ia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ai-service/requirements*.txt
+      - name: instalar dependências
+        run: pip install -r requirements-dev.txt
+      - name: lint
+        run: ruff check . && ruff format --check .
+      - name: testar (inclui o banco com pgvector, em contêiner)
+        run: pytest -q -p no:cacheprovider
