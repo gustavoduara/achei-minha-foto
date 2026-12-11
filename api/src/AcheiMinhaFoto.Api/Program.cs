@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+ConferenciaDeSegredos.Exigir(builder.Configuration, builder.Environment);
 
 builder.Services.AddSerilog((_, log) => log
     .ReadFrom.Configuration(builder.Configuration)

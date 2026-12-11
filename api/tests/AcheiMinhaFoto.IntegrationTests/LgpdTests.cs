@@ -439,4 +439,29 @@ public class LgpdTests(ApiFactory api)
 
         Assert.False(resposta.Headers.Contains("Access-Control-Allow-Origin"));
     }
+
+    [Fact]
+    public void Fora_do_desenvolvimento_a_api_recusa_subir_com_segredo_de_exemplo()
+    {
+        using var producao = api.WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Production");
+            b.UseSetting("Jwt:Chave", "troque-por-um-segredo-aleatorio-com-32-ou-mais-caracteres");
+        });
+
+        var erro = Assert.Throws<InvalidOperationException>(() => producao.CreateClient());
+
+        Assert.Contains("Jwt:Chave", erro.Message);
+        Assert.DoesNotContain("troque-por-um-segredo", erro.Message);
+    }
+
+    [Fact]
+    public void Em_producao_com_segredos_de_verdade_a_api_sobe()
+    {
+        using var producao = api.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+
+        using var http = producao.CreateClient();
+
+        Assert.NotNull(http);
+    }
 }
