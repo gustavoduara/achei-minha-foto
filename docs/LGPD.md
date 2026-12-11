@@ -42,7 +42,7 @@ biométrico, portanto dado pessoal sensível (LGPD, art. 5º, II).
 | Informação sobre o tratamento | Este documento e o termo exibido antes da selfie |
 
 Quem perde o comprovante não consegue revogar por conta própria; nesse caso o pedido deve ser feito
-ao fotógrafo responsável pelo evento, que pode encerrá-lo e, com isso, antecipar a exclusão.
+ao fotógrafo responsável pelo evento, que pode reduzir o prazo de retenção (mínimo de 1 dia) enquanto o evento não estiver encerrado. Um endpoint para o fotógrafo apagar os rostos na hora fica como melhoria futura.
 
 A comparação de rostos é probabilística. O pedido de exclusão usa o mesmo limiar da busca (padrão
 0,45; ver [PRECISAO.md](PRECISAO.md)), então pode, raramente, apagar o rosto de uma pessoa parecida
