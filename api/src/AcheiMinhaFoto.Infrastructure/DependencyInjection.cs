@@ -1,12 +1,17 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Infrastructure.Armazenamento;
+using AcheiMinhaFoto.Infrastructure.Ia;
 using AcheiMinhaFoto.Infrastructure.Imagens;
+using AcheiMinhaFoto.Infrastructure.Mensageria;
 using AcheiMinhaFoto.Infrastructure.Persistencia;
 using AcheiMinhaFoto.Infrastructure.Persistencia.Repositorios;
 using AcheiMinhaFoto.Infrastructure.Seguranca;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 
 namespace AcheiMinhaFoto.Infrastructure;
 
@@ -41,9 +46,35 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddOptions<IaOptions>()
+            .BindConfiguration(IaOptions.Secao)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddHttpClient<IServicoDeIa, ClienteDeIa>((provider, http) =>
+        {
+            var opcoes = provider.GetRequiredService<IOptions<IaOptions>>().Value;
+            http.BaseAddress = new Uri(opcoes.Url.TrimEnd('/') + "/");
+            http.Timeout = TimeSpan.FromSeconds(opcoes.TempoLimiteEmSegundos);
+            http.DefaultRequestHeaders.Add("X-Api-Key", opcoes.ChaveApi);
+        });
+
+        services.AddOptions<RabbitMqOptions>()
+            .BindConfiguration(RabbitMqOptions.Secao)
+            .ValidateDataAnnotations()
+            .Validate(o => o.Esperas.Zip(o.Esperas.Skip(1)).All(p => p.Second >= p.First) && o.Esperas.All(s => s > 0),
+                "As esperas de retentativa precisam ser positivas e não decrescentes.")
+            .ValidateOnStart();
+        services.AddSingleton<ConexaoRabbitMq>();
+        services.AddSingleton<PublicadorDeIndexacao>();
+        services.AddSingleton<IFilaDeIndexacao>(provider => provider.GetRequiredService<PublicadorDeIndexacao>());
+        services.AddHostedService<ConsumidorDeIndexacao>();
+        services.AddHostedService<VarreduraDeRecuperacao>();
+
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"])
-            .AddCheck<ArmazenamentoHealthCheck>("armazenamento", tags: ["pronto"]);
+            .AddCheck<ArmazenamentoHealthCheck>("armazenamento", tags: ["pronto"])
+            // sem o broker o upload continua e a varredura recupera as fotos: indica problema, não impede
+            .AddCheck<RabbitMqHealthCheck>("rabbitmq", HealthStatus.Degraded, tags: ["pronto"]);
 
         return services;
     }

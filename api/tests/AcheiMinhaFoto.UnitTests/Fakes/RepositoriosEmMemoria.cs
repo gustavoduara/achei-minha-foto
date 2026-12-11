@@ -80,6 +80,24 @@ internal sealed class FotosEmMemoria : IFotoRepository
     public Task<Foto?> ObterAsync(Guid eventoId, Guid fotoId, CancellationToken ct) =>
         Task.FromResult(Todas.Find(f => f.Id == fotoId && f.EventoId == eventoId));
 
+    public Task<Foto?> ObterPorIdAsync(Guid fotoId, CancellationToken ct) =>
+        Task.FromResult(Todas.Find(f => f.Id == fotoId));
+
+    public Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId && f.Status == status)]);
+
+    public Task<IReadOnlyList<Foto>> ListarParaRecuperacaoAsync(
+        DateTimeOffset pendentesAntesDe, DateTimeOffset processandoAntesDe, int limite, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Foto>>([.. Todas
+            .Where(f => (f.Status == StatusFoto.Pendente && f.StatusAlteradoEm < pendentesAntesDe)
+                     || (f.Status == StatusFoto.Processando && f.StatusAlteradoEm < processandoAntesDe))
+            .OrderBy(f => f.StatusAlteradoEm)
+            .Take(limite)]);
+
+    public Task<IReadOnlyDictionary<StatusFoto, int>> ContarPorStatusAsync(Guid eventoId, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<StatusFoto, int>>(
+            Todas.Where(f => f.EventoId == eventoId).GroupBy(f => f.Status).ToDictionary(g => g.Key, g => g.Count()));
+
     public Task<Pagina<Foto>> ListarAsync(Guid eventoId, int numero, int tamanho, CancellationToken ct)
     {
         var filtradas = Todas.Where(f => f.EventoId == eventoId).ToList();

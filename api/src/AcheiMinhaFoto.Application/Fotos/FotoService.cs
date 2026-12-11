@@ -1,8 +1,10 @@
 using AcheiMinhaFoto.Application.Abstracoes;
 using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Eventos;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Domain.Comum;
 using AcheiMinhaFoto.Domain.Fotos;
+using Microsoft.Extensions.Logging;
 
 namespace AcheiMinhaFoto.Application.Fotos;
 
@@ -12,7 +14,10 @@ public class FotoService(
     IUnidadeDeTrabalho unidade,
     IArmazenamento armazenamento,
     IProcessadorDeImagem processador,
-    TimeProvider relogio)
+    IFilaDeIndexacao fila,
+    IServicoDeIa ia,
+    TimeProvider relogio,
+    ILogger<FotoService> log)
 {
     public static readonly TimeSpan ValidadeDasUrls = TimeSpan.FromMinutes(10);
     public const int TamanhoMaximoDaPagina = 100;
@@ -77,6 +82,7 @@ public class FotoService(
         fotos.Remover(foto);
         await unidade.SalvarAsync(ct);
         await armazenamento.ExcluirArquivosAsync(foto, ct);
+        await ExcluirRostosAsync(foto, ct);
     }
 
     private async Task<Foto> GuardarAsync(Guid eventoId, string nome, ArquivoRecebido arquivo, CancellationToken ct)
@@ -106,7 +112,34 @@ public class FotoService(
             throw;
         }
 
+        await PublicarParaIndexacaoAsync(foto, ct);
         return foto;
+    }
+
+    private async Task PublicarParaIndexacaoAsync(Foto foto, CancellationToken ct)
+    {
+        try
+        {
+            await fila.PublicarAsync(new MensagemDeIndexacao(foto.Id, foto.EventoId), ct);
+        }
+        catch (Exception erro) when (erro is not OperationCanceledException)
+        {
+            // a foto já está salva como pendente: a varredura de recuperação a coloca na fila depois
+            log.LogWarning(erro, "Foto {FotoId} salva, mas a publicação na fila falhou; a varredura vai recuperá-la.", foto.Id);
+        }
+    }
+
+    private async Task ExcluirRostosAsync(Foto foto, CancellationToken ct)
+    {
+        try
+        {
+            await ia.ExcluirFotoAsync(foto.EventoId, foto.Id, ct);
+        }
+        catch (Exception erro) when (erro is not OperationCanceledException)
+        {
+            // a busca só devolve fotos que existem no banco, e a exclusão por evento limpa o resto
+            log.LogWarning(erro, "Não foi possível apagar os rostos da foto {FotoId} no serviço de IA.", foto.Id);
+        }
     }
 
     private async Task EnviarAsync(Repositorio repositorio, string chave, byte[] bytes, string tipo, CancellationToken ct)
@@ -138,5 +171,6 @@ public class FotoService(
         foto.TamanhoBytes,
         foto.CriadoEm,
         armazenamento.GerarUrlTemporaria(Repositorio.Miniaturas, foto.ChaveMiniatura, ValidadeDasUrls),
-        armazenamento.GerarUrlTemporaria(Repositorio.MarcaDagua, foto.ChaveMarcaDagua, ValidadeDasUrls));
+        armazenamento.GerarUrlTemporaria(Repositorio.MarcaDagua, foto.ChaveMarcaDagua, ValidadeDasUrls),
+        foto.MotivoDaFalha);
 }

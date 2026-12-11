@@ -13,7 +13,8 @@ public record FotoResponse(
     long TamanhoBytes,
     DateTimeOffset CriadoEm,
     string UrlMiniatura,
-    string UrlVisualizacao);
+    string UrlVisualizacao,
+    string? MotivoDaFalha = null);
 
 public record ArquivoRecusado(string Nome, string Motivo);
 

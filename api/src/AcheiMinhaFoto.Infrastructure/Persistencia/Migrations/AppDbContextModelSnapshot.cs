@@ -17,7 +17,7 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -161,6 +161,11 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("evento_id");
 
+                    b.Property<string>("MotivoDaFalha")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo_da_falha");
+
                     b.Property<string>("NomeOriginal")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -177,6 +182,10 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
+                    b.Property<DateTimeOffset>("StatusAlteradoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("status_alterado_em");
+
                     b.Property<long>("TamanhoBytes")
                         .HasColumnType("bigint")
                         .HasColumnName("tamanho_bytes");
@@ -192,6 +201,9 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
 
                     b.HasIndex("EventoId", "Status")
                         .HasDatabaseName("ix_fotos_evento_id_status");
+
+                    b.HasIndex("Status", "StatusAlteradoEm")
+                        .HasDatabaseName("ix_fotos_status_status_alterado_em");
 
                     b.ToTable("fotos", (string)null);
                 });

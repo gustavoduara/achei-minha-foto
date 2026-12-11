@@ -1,6 +1,8 @@
 using AcheiMinhaFoto.Application.Abstracoes;
 using AcheiMinhaFoto.Application.Fotos;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Domain.Eventos;
+using Microsoft.Extensions.Logging;
 
 namespace AcheiMinhaFoto.Application.Eventos;
 
@@ -9,7 +11,9 @@ public class EventoService(
     IFotoRepository fotos,
     IArmazenamento armazenamento,
     IUnidadeDeTrabalho unidade,
-    TimeProvider relogio)
+    IServicoDeIa ia,
+    TimeProvider relogio,
+    ILogger<EventoService> log)
 {
     public const int TamanhoMaximoDaPagina = 100;
 
@@ -71,5 +75,15 @@ public class EventoService(
 
         foreach (var foto in arquivos)
             await armazenamento.ExcluirArquivosAsync(foto, ct);
+
+        try
+        {
+            await ia.ExcluirEventoAsync(evento.Id, ct);
+        }
+        catch (Exception erro) when (erro is not OperationCanceledException)
+        {
+            // dados biométricos órfãos: a exclusão por retenção (fase 5) também os remove
+            log.LogWarning(erro, "Não foi possível apagar os rostos do evento {EventoId} no serviço de IA.", evento.Id);
+        }
     }
 }

@@ -1,0 +1,62 @@
+using System.Collections.Concurrent;
+using AcheiMinhaFoto.Application.Indexacao;
+
+namespace AcheiMinhaFoto.IntegrationTests;
+
+/// <summary>
+/// Substitui o serviço de IA nos testes. Falhas são configuradas por evento, para que testes de
+/// fotos diferentes não interfiram uns nos outros enquanto o consumidor roda em segundo plano.
+/// </summary>
+public sealed class IaDeTeste : IServicoDeIa
+{
+    private readonly ConcurrentDictionary<Guid, int> _falhasTemporarias = new();
+    private readonly ConcurrentDictionary<Guid, bool> _foraDoAr = new();
+    private readonly ConcurrentDictionary<Guid, bool> _recusando = new();
+    private readonly ConcurrentDictionary<Guid, int> _chamadasPorFoto = new();
+    private readonly ConcurrentDictionary<Guid, byte> _eventosApagados = new();
+    private readonly ConcurrentDictionary<Guid, byte> _fotosApagadas = new();
+
+    public int RostosPorFoto { get; set; } = 2;
+
+    /// <summary>As próximas N chamadas do evento falham de forma temporária; depois volta ao normal.</summary>
+    public void FalharTemporariamente(Guid eventoId, int vezes) => _falhasTemporarias[eventoId] = vezes;
+
+    public void ForaDoAr(Guid eventoId, bool fora) => _foraDoAr[eventoId] = fora;
+
+    public void RecusarImagens(Guid eventoId, bool recusar) => _recusando[eventoId] = recusar;
+
+    public int Chamadas(Guid fotoId) => _chamadasPorFoto.GetValueOrDefault(fotoId);
+
+    public bool EventoApagado(Guid eventoId) => _eventosApagados.ContainsKey(eventoId);
+
+    public bool FotoApagada(Guid fotoId) => _fotosApagadas.ContainsKey(fotoId);
+
+    public Task<ResultadoDaIndexacao> IndexarAsync(Guid eventoId, Guid fotoId, byte[] imagem, string tipoConteudo, CancellationToken ct)
+    {
+        _chamadasPorFoto.AddOrUpdate(fotoId, 1, (_, n) => n + 1);
+
+        if (_recusando.GetValueOrDefault(eventoId))
+            throw new FalhaPermanenteException("O arquivo não é uma imagem válida.");
+        if (_foraDoAr.GetValueOrDefault(eventoId))
+            throw new FalhaTemporariaException("O serviço de IA está fora do ar.");
+        if (_falhasTemporarias.TryGetValue(eventoId, out var restantes) && restantes > 0)
+        {
+            _falhasTemporarias[eventoId] = restantes - 1;
+            throw new FalhaTemporariaException("O serviço de IA falhou.");
+        }
+
+        return Task.FromResult(new ResultadoDaIndexacao(RostosPorFoto, RostosPorFoto));
+    }
+
+    public Task ExcluirFotoAsync(Guid eventoId, Guid fotoId, CancellationToken ct)
+    {
+        _fotosApagadas[fotoId] = 0;
+        return Task.CompletedTask;
+    }
+
+    public Task ExcluirEventoAsync(Guid eventoId, CancellationToken ct)
+    {
+        _eventosApagados[eventoId] = 0;
+        return Task.CompletedTask;
+    }
+}

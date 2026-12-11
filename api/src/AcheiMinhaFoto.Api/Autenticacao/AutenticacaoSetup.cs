@@ -24,6 +24,17 @@ internal static class AutenticacaoSetup
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
             {
                 bearer.MapInboundClaims = false;
+                bearer.Events = new JwtBearerEvents
+                {
+                    // WebSocket e SSE não conseguem enviar cabeçalho Authorization: o token vai na query, só no hub
+                    OnMessageReceived = contexto =>
+                    {
+                        var token = contexto.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(token) && contexto.HttpContext.Request.Path.StartsWithSegments(Progresso.ProgressoHub.Rota))
+                            contexto.Token = token;
+                        return Task.CompletedTask;
+                    },
+                };
                 bearer.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidIssuer = jwt.Value.Emissor,

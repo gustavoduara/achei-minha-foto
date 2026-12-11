@@ -2,6 +2,8 @@ using System.Text.Json.Serialization;
 using AcheiMinhaFoto.Api.Autenticacao;
 using AcheiMinhaFoto.Api.Erros;
 using AcheiMinhaFoto.Api.Inicializacao;
+using AcheiMinhaFoto.Api.Progresso;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Application;
 using AcheiMinhaFoto.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -27,6 +29,11 @@ builder.Services
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddAutenticacaoJwt();
+builder.Services
+    .AddSignalR()
+    // mesma forma dos enums da API REST: texto, não número
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<INotificadorDeProgresso, NotificadorSignalR>();
 
 var app = builder.Build();
 
@@ -42,6 +49,8 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+// o token expirado derruba a conexão; o cliente reconecta com um token novo
+app.MapHub<ProgressoHub>(ProgressoHub.Rota, options => options.CloseOnAuthenticationExpiration = true);
 // vivo: o processo responde; pronto: as dependências também
 app.MapHealthChecks("/saude/viva", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/saude/pronta", new HealthCheckOptions { Predicate = c => c.Tags.Contains("pronto") }).AllowAnonymous();

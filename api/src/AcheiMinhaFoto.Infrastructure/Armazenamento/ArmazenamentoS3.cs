@@ -36,6 +36,21 @@ public sealed class ArmazenamentoS3 : IArmazenamento, IDisposable
             AutoCloseStream = false,
         }, ct);
 
+    public async Task<byte[]> BaixarAsync(Repositorio repositorio, string chave, CancellationToken ct)
+    {
+        try
+        {
+            using var resposta = await _interno.GetObjectAsync(_opcoes.NomeDoBucket(repositorio), chave, ct);
+            using var memoria = new MemoryStream();
+            await resposta.ResponseStream.CopyToAsync(memoria, ct);
+            return memoria.ToArray();
+        }
+        catch (AmazonS3Exception erro) when (erro.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            throw new FileNotFoundException($"Arquivo {chave} não encontrado em {repositorio}.", erro);
+        }
+    }
+
     public Task ExcluirAsync(Repositorio repositorio, string chave, CancellationToken ct) =>
         _interno.DeleteObjectAsync(_opcoes.NomeDoBucket(repositorio), chave, ct);
 

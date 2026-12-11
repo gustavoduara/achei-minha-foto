@@ -43,6 +43,8 @@ O domínio não depende de framework, banco ou serviço externo.
 
 ## Fluxo de indexação
 
+O banco é a fonte da verdade: a foto nasce `Pendente` na mesma transação que a registra, e a fila só carrega o aviso. Se o aviso se perder, uma varredura a cada minuto recoloca na fila as fotos paradas. Detalhes e alternativas descartadas no [ADR 16](adr/0016-fila-de-indexacao.md).
+
 ```mermaid
 sequenceDiagram
   participant F as Fotógrafo
@@ -52,14 +54,53 @@ sequenceDiagram
   participant I as Serviço de IA
   F->>A: envia lote de fotos
   A->>S: grava original, miniatura e marca d'água
+  A->>A: grava a foto como Pendente
   A->>Q: publica uma mensagem por foto
-  Q->>A: entrega ao consumidor
-  A->>I: pede a indexação
-  I->>S: lê a imagem
+  Q->>A: entrega ao consumidor (ack só no fim)
+  A->>A: marca Processando
+  A-->>F: progresso via SignalR
+  A->>S: baixa o original
+  A->>I: envia a imagem para indexar
   I->>I: grava os embeddings no schema ia
   I-->>A: quantidade de rostos
+  A->>A: marca Indexada
   A-->>F: progresso via SignalR
 ```
+
+### Estados da foto
+
+```mermaid
+stateDiagram-v2
+  [*] --> Pendente
+  Pendente --> Processando
+  Processando --> Indexada
+  Processando --> Falhou: falha permanente ou tentativas esgotadas
+  Falhou --> Pendente: reprocessar
+  Processando --> Pendente: varredura (processo caiu)
+```
+
+### Retentativas e fila de mortas
+
+```mermaid
+flowchart LR
+  P[indexacao.fotos] -->|falha temporária| E5[espera 5 s]
+  P --> E30[espera 30 s]
+  P --> E120[espera 2 min]
+  E5 -->|TTL vence| P
+  E30 -->|TTL vence| P
+  E120 -->|TTL vence| P
+  P -->|4ª falha ou falha permanente| M[indexacao.mortas]
+```
+
+- Falha temporária (IA fora do ar, tempo esgotado, 5xx): espera 5 s, 30 s e 2 min; a quarta falha encerra a foto como `Falhou` e a mensagem vai para `indexacao.mortas` com o motivo.
+- Falha permanente (imagem recusada pela IA, original ausente): vai direto para `Falhou`, sem repetir.
+- Mensagem ilegível: `nack` sem reenfileirar, cai na fila de mortas pelo dead-letter da fila principal.
+- Consumidor idempotente: foto já indexada ou excluída é ignorada; reindexar troca os rostos em vez de duplicá-los.
+- O consumidor reconecta sozinho se o broker reiniciar; a conexão do cliente não usa recuperação automática.
+
+### Progresso em tempo real
+
+O hub SignalR `/hubs/progresso` exige login de fotógrafo ou admin. O cliente chama `EntrarNoEvento(eventoId)` (a API confere o dono do evento) e recebe `ProgressoAtualizado` com a foto e o resumo do evento a cada mudança. O token vai em `?access_token=` apenas nesse caminho. O progresso é conveniência: a listagem de fotos mostra sempre o estado verdadeiro.
 
 ## Fluxo de busca
 

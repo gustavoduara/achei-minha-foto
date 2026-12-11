@@ -21,4 +21,9 @@
     <ProjectReference Include="..\..\src\AcheiMinhaFoto.Api\AcheiMinhaFoto.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+  </ItemGroup>
+
 </Project>
