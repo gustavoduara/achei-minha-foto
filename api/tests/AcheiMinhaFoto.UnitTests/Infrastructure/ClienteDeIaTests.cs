@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using AcheiMinhaFoto.Application.Indexacao;
+using AcheiMinhaFoto.Domain.Comum;
 using AcheiMinhaFoto.Infrastructure.Ia;
 
 namespace AcheiMinhaFoto.UnitTests.Infrastructure;
@@ -130,5 +131,75 @@ public class ClienteDeIaTests
         var (cliente, _) = Criar(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)));
 
         await Assert.ThrowsAsync<FalhaTemporariaException>(() => cliente.ExcluirEventoAsync(Evento, Ct));
+    }
+
+    [Fact]
+    public async Task Excluir_o_evento_devolve_quantos_rostos_foram_apagados()
+    {
+        var (cliente, _) = Criar(_ => Task.FromResult(Json(HttpStatusCode.OK, """{"rostos_removidos":9}""")));
+
+        Assert.Equal(9, await cliente.ExcluirEventoAsync(Evento, Ct));
+    }
+
+    [Fact]
+    public async Task Busca_envia_o_evento_e_a_selfie_e_devolve_as_fotos_na_ordem()
+    {
+        var a = Guid.NewGuid();
+        var b = Guid.NewGuid();
+        var (cliente, manipulador) = Criar(_ => Task.FromResult(Json(HttpStatusCode.OK,
+            $$"""{"evento_id":"{{Evento}}","limiar":0.45,"total":2,"fotos":[{"foto_id":"{{a}}","similaridade":0.8},{"foto_id":"{{b}}","similaridade":0.6}]}""")));
+
+        var fotos = await cliente.BuscarAsync(Evento, [1, 2, 3], Ct);
+
+        Assert.Equal([new FotoEncontrada(a, 0.8), new FotoEncontrada(b, 0.6)], fotos);
+        var pedido = Assert.Single(manipulador.Pedidos);
+        Assert.Equal((HttpMethod.Post, "/v1/buscar"), (pedido.Metodo, pedido.Caminho));
+        Assert.Contains(Evento.ToString(), pedido.Corpo);
+        Assert.Contains("name=selfie", pedido.Corpo);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.UnprocessableEntity)]
+    [InlineData(HttpStatusCode.BadRequest)]
+    [InlineData(HttpStatusCode.RequestEntityTooLarge)]
+    public async Task Selfie_recusada_vira_erro_de_negocio_com_a_mensagem_da_ia(HttpStatusCode codigo)
+    {
+        var (cliente, _) = Criar(_ => Task.FromResult(Json(codigo, """{"title":"Não encontramos um rosto na selfie."}""")));
+
+        var erro = await Assert.ThrowsAsync<RegraDeNegocioException>(() => cliente.BuscarAsync(Evento, [1], Ct));
+
+        Assert.Equal("Não encontramos um rosto na selfie.", erro.Message);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    public async Task Busca_com_a_ia_com_problema_e_falha_temporaria(HttpStatusCode codigo)
+    {
+        var (cliente, _) = Criar(_ => Task.FromResult(new HttpResponseMessage(codigo)));
+
+        await Assert.ThrowsAsync<FalhaTemporariaException>(() => cliente.BuscarAsync(Evento, [1], Ct));
+    }
+
+    [Fact]
+    public async Task Exclusao_do_titular_envia_a_selfie_e_devolve_a_quantidade()
+    {
+        var (cliente, manipulador) = Criar(_ => Task.FromResult(Json(HttpStatusCode.OK, """{"rostos_removidos":4}""")));
+
+        var removidos = await cliente.ExcluirRostosDoTitularAsync(Evento, [1, 2], Ct);
+
+        Assert.Equal(4, removidos);
+        var pedido = Assert.Single(manipulador.Pedidos);
+        Assert.Equal((HttpMethod.Post, $"/v1/eventos/{Evento}/rostos/excluir-semelhantes"), (pedido.Metodo, pedido.Caminho));
+        Assert.Contains("name=selfie", pedido.Corpo);
+    }
+
+    [Fact]
+    public async Task Exclusao_do_titular_com_selfie_ruim_e_erro_de_negocio()
+    {
+        var (cliente, _) = Criar(_ => Task.FromResult(Json(HttpStatusCode.UnprocessableEntity, """{"title":"Há mais de um rosto na imagem."}""")));
+
+        await Assert.ThrowsAsync<RegraDeNegocioException>(() => cliente.ExcluirRostosDoTitularAsync(Evento, [1], Ct));
     }
 }
