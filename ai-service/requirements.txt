@@ -1,0 +1,13 @@
+# dependências de execução, fixadas para que a imagem seja reproduzível
+fastapi==0.167.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+pydantic-settings==2.16.4
+psycopg[binary,pool]==3.3.10
+psycopg-pool==3.3.4
+pgvector==0.5.1
+numpy==2.5.5
+pillow==13.0.0
+onnxruntime==1.32.0
+insightface==2.1
+opencv-python-headless==5.1.0.95

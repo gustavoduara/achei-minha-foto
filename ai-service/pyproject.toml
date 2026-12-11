@@ -1,0 +1,26 @@
+[project]
+name = "achei-minha-foto-ia"
+version = "0.4.0"
+description = "Detecção de rostos, embeddings e busca por similaridade"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N"]
+# nomes em português: "ErroDeNegocio" não precisa do sufixo Error
+ignore = ["N818"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "integracao: usa Docker (PostgreSQL com pgvector)",
+    "modelo: usa o modelo real de reconhecimento, que precisa ser baixado",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# o padrão do FastAPI usa estas chamadas como valor padrão dos parâmetros
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form", "fastapi.Header"]

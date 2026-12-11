@@ -30,6 +30,7 @@ No PowerShell, use `Copy-Item .env.example .env` no primeiro comando.
 | Serviço | Endereço |
 |---|---|
 | API (Swagger) | <http://localhost:5080/swagger> |
+| Serviço de IA (saúde) | <http://localhost:8000/saude/pronta> |
 | PostgreSQL | `localhost:5432` |
 | MinIO (API / console) | `localhost:9000` / <http://localhost:9001> |
 | RabbitMQ (AMQP / painel) | `localhost:5672` / <http://localhost:15672> |
@@ -47,7 +48,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [x] Fase 0: fundação
 - [x] Fase 1: API base
 - [x] Fase 2: upload e armazenamento
-- [ ] Fase 3: serviço de IA
+- [x] Fase 3: serviço de IA ([precisão medida](docs/PRECISAO.md))
 - [ ] Fase 4: processamento assíncrono
 - [ ] Fase 5: LGPD e segurança
 - [ ] Fase 6: front-end do fotógrafo

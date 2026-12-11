@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
 WORKDIR /src
 
 # os projetos são copiados antes do código para a restauração ficar em cache
@@ -12,7 +12,7 @@ RUN dotnet restore src/AcheiMinhaFoto.Api
 COPY src/ src/
 RUN dotnet publish src/AcheiMinhaFoto.Api -c Release --no-restore -o /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:21c3f9798416cba4c0576a947c286231cb71ea2884896cb968253f5c9668f930
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:9dd98219c969bce690111b002347724bbcb903c4604ec3bd09b452ed640b816a
 # a imagem alpine vem sem dados de cultura (a validação usa pt-BR)
 # e sem fontes (a marca d'água é um texto)
 RUN apk add --no-cache icu-libs icu-data-full fontconfig ttf-dejavu

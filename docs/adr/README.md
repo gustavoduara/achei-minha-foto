@@ -14,3 +14,4 @@
 - [12. Sessão com JWT curto e refresh token rotativo](0012-sessao-com-jwt.md)
 - [13. SkiaSharp para o tratamento de imagens](0013-skiasharp.md)
 - [14. Versões públicas sempre com marca d'água e sem metadados](0014-versoes-publicas-das-fotos.md)
+- [15. O serviço de IA recebe os bytes da imagem, sem acesso ao armazenamento](0015-ia-recebe-os-bytes-da-imagem.md)
