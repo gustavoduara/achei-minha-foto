@@ -84,6 +84,17 @@ public class Foto : Entidade
         MudarPara(StatusFoto.Pendente, agora);
     }
 
+    /// <summary>
+    /// Registra que a foto foi colocada na fila de novo, sem mudar o estado, para a varredura
+    /// não republicar a mesma foto a cada passada.
+    /// </summary>
+    public void RenovarEspera(DateTimeOffset agora)
+    {
+        if (Status is not (StatusFoto.Pendente or StatusFoto.Processando))
+            throw new RegraDeNegocioException("Só uma foto pendente ou em processamento aguarda na fila.");
+        StatusAlteradoEm = agora;
+    }
+
     private void MudarPara(StatusFoto novo, DateTimeOffset agora)
     {
         Status = novo;

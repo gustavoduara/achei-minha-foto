@@ -125,4 +125,24 @@ public class FotoTests
 
         Assert.Throws<RegraDeNegocioException>(() => foto.Reenfileirar(T2));
     }
+
+    [Fact]
+    public void Renovar_espera_so_muda_a_data()
+    {
+        var foto = Nova();
+
+        foto.RenovarEspera(T2);
+
+        Assert.Equal(StatusFoto.Pendente, foto.Status);
+        Assert.Equal(T2, foto.StatusAlteradoEm);
+    }
+
+    [Fact]
+    public void Nao_renova_espera_de_foto_que_falhou()
+    {
+        var foto = Nova();
+        foto.RegistrarFalha("erro", T1);
+
+        Assert.Throws<RegraDeNegocioException>(() => foto.RenovarEspera(T2));
+    }
 }
