@@ -17,11 +17,11 @@ public class RegistroDeAuditoria : Entidade
 
     public static RegistroDeAuditoria Registrar(
         TipoDeAuditoria tipo, Guid eventoId, Guid? consentimentoId, int quantidade, DateTimeOffset agora) => new()
-    {
-        Tipo = tipo,
-        EventoId = eventoId,
-        ConsentimentoId = consentimentoId,
-        Quantidade = quantidade < 0 ? throw new RegraDeNegocioException("A quantidade não pode ser negativa.") : quantidade,
-        CriadoEm = agora,
-    };
+        {
+            Tipo = tipo,
+            EventoId = eventoId,
+            ConsentimentoId = consentimentoId,
+            Quantidade = quantidade < 0 ? throw new RegraDeNegocioException("A quantidade não pode ser negativa.") : quantidade,
+            CriadoEm = agora,
+        };
 }
