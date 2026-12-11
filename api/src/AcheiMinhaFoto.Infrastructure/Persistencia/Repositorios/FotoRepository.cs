@@ -10,6 +10,28 @@ internal sealed class FotoRepository(AppDbContext db) : IFotoRepository
     public Task<Foto?> ObterAsync(Guid eventoId, Guid fotoId, CancellationToken ct) =>
         db.Set<Foto>().FirstOrDefaultAsync(f => f.Id == fotoId && f.EventoId == eventoId, ct);
 
+    public Task<Foto?> ObterPorIdAsync(Guid fotoId, CancellationToken ct) =>
+        db.Set<Foto>().FirstOrDefaultAsync(f => f.Id == fotoId, ct);
+
+    public async Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct) =>
+        await db.Set<Foto>().Where(f => f.EventoId == eventoId && f.Status == status).OrderBy(f => f.CriadoEm).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Foto>> ListarParaRecuperacaoAsync(
+        DateTimeOffset pendentesAntesDe, DateTimeOffset processandoAntesDe, int limite, CancellationToken ct) =>
+        await db.Set<Foto>().AsNoTracking()
+            .Where(f => (f.Status == StatusFoto.Pendente && f.StatusAlteradoEm < pendentesAntesDe)
+                     || (f.Status == StatusFoto.Processando && f.StatusAlteradoEm < processandoAntesDe))
+            .OrderBy(f => f.StatusAlteradoEm)
+            .Take(limite)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyDictionary<StatusFoto, int>> ContarPorStatusAsync(Guid eventoId, CancellationToken ct) =>
+        await db.Set<Foto>().AsNoTracking()
+            .Where(f => f.EventoId == eventoId)
+            .GroupBy(f => f.Status)
+            .Select(g => new { g.Key, Total = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Total, ct);
+
     public async Task<Pagina<Foto>> ListarAsync(Guid eventoId, int numero, int tamanho, CancellationToken ct)
     {
         var consulta = db.Set<Foto>().AsNoTracking().Where(f => f.EventoId == eventoId);

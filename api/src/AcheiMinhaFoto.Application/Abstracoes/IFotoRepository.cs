@@ -7,6 +7,18 @@ public interface IFotoRepository
     /// <summary>Só encontra a foto se ela for do evento informado.</summary>
     Task<Foto?> ObterAsync(Guid eventoId, Guid fotoId, CancellationToken ct);
 
+    /// <summary>Busca sem filtrar por evento; o consumidor da fila só conhece o id da foto.</summary>
+    Task<Foto?> ObterPorIdAsync(Guid fotoId, CancellationToken ct);
+
+    /// <summary>Fotos de um evento em determinado estado, já rastreadas para alteração.</summary>
+    Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct);
+
+    /// <summary>Fotos pendentes ou em processamento que pararam, sem rastrear alterações.</summary>
+    Task<IReadOnlyList<Foto>> ListarParaRecuperacaoAsync(
+        DateTimeOffset pendentesAntesDe, DateTimeOffset processandoAntesDe, int limite, CancellationToken ct);
+
+    Task<IReadOnlyDictionary<StatusFoto, int>> ContarPorStatusAsync(Guid eventoId, CancellationToken ct);
+
     Task<Pagina<Foto>> ListarAsync(Guid eventoId, int numero, int tamanho, CancellationToken ct);
     Task<IReadOnlyList<Foto>> ListarTodasAsync(Guid eventoId, CancellationToken ct);
     Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct);
