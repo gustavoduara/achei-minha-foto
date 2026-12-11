@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Eventos;
 using AcheiMinhaFoto.Domain.Comum;
@@ -16,8 +17,10 @@ public class EventoServiceTests
     private readonly Solicitante _outro = new(Guid.NewGuid(), EhAdmin: false);
     private readonly Solicitante _admin = new(Guid.NewGuid(), EhAdmin: true);
 
+    private readonly IaFalsa _ia = new();
+
     public EventoServiceTests() =>
-        _servico = new(_eventos, new FotosEmMemoria(), new ArmazenamentoEmMemoria(), new UnidadeEmMemoria(), new RelogioFalso());
+        _servico = new(_eventos, new FotosEmMemoria(), new ArmazenamentoEmMemoria(), new UnidadeEmMemoria(), _ia, new RelogioFalso(), NullLogger<EventoService>.Instance);
 
     [Fact]
     public async Task Outro_fotografo_nao_ve_nem_altera_o_evento()
@@ -59,5 +62,26 @@ public class EventoServiceTests
         await _servico.ExcluirAsync(rascunho.Id, _dona, Ct);
 
         Assert.Equal(publicado.Id, Assert.Single(_eventos.Todos).Id);
+    }
+
+    [Fact]
+    public async Task Excluir_evento_apaga_os_rostos_na_ia()
+    {
+        var evento = await _servico.CriarAsync(Request, _dona, Ct);
+
+        await _servico.ExcluirAsync(evento.Id, _dona, Ct);
+
+        Assert.Equal((evento.Id, (Guid?)null), Assert.Single(_ia.Exclusoes));
+    }
+
+    [Fact]
+    public async Task Ia_fora_do_ar_nao_impede_excluir_o_evento()
+    {
+        var evento = await _servico.CriarAsync(Request, _dona, Ct);
+        _ia.FalharAoExcluir = true;
+
+        await _servico.ExcluirAsync(evento.Id, _dona, Ct);
+
+        Assert.Empty((await _servico.ListarAsync(1, 20, _dona, Ct)).Itens);
     }
 }

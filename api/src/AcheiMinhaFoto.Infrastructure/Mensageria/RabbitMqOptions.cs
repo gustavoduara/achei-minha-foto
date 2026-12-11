@@ -21,9 +21,15 @@ public class RabbitMqOptions
 
     public string VirtualHost { get; set; } = "/";
 
-    /// <summary>Espera antes de cada retentativa, em segundos. O número de tentativas é este tamanho mais um.</summary>
-    [MinLength(0)]
-    public int[] EsperasEmSegundos { get; set; } = [5, 30, 120];
+    public static readonly int[] EsperasPadrao = [5, 30, 120];
+
+    /// <summary>
+    /// Espera antes de cada retentativa, em segundos; o número de tentativas é este tamanho mais um.
+    /// Fica nulo por padrão porque o binder de configuração soma arrays ao valor inicial em vez de trocá-lo.
+    /// </summary>
+    public int[]? EsperasEmSegundos { get; set; }
+
+    public int[] Esperas => EsperasEmSegundos ?? EsperasPadrao;
 
     /// <summary>Quantas fotos o consumidor processa ao mesmo tempo.</summary>
     [Range(1, 16)]
@@ -34,5 +40,5 @@ public class RabbitMqOptions
     public int IntervaloDaVarreduraEmSegundos { get; set; } = 60;
 
     public PoliticaDeTentativas Politica() =>
-        new(EsperasEmSegundos.Select(s => TimeSpan.FromSeconds(s)));
+        new(Esperas.Select(s => TimeSpan.FromSeconds(s)));
 }

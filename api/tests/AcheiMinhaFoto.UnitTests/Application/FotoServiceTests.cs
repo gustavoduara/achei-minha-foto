@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Eventos;
 using AcheiMinhaFoto.Application.Fotos;
@@ -14,6 +15,8 @@ public class FotoServiceTests
     private readonly EventosEmMemoria _eventos = new();
     private readonly FotosEmMemoria _fotos = new();
     private readonly ArmazenamentoEmMemoria _armazenamento = new();
+    private readonly FilaFalsa _fila = new();
+    private readonly IaFalsa _ia = new();
     private readonly Solicitante _dona = new(Guid.NewGuid(), EhAdmin: false);
     private readonly Evento _evento;
     private readonly FotoService _servico;
@@ -22,7 +25,7 @@ public class FotoServiceTests
     {
         _evento = Evento.Criar(_dona.UsuarioId, new DadosEvento("Show", new DateOnly(2026, 12, 1), 10m), DateTimeOffset.UnixEpoch);
         _eventos.Adicionar(_evento);
-        _servico = new(_eventos, _fotos, new UnidadeEmMemoria(), _armazenamento, new ProcessadorFalso(), new RelogioFalso());
+        _servico = new(_eventos, _fotos, new UnidadeEmMemoria(), _armazenamento, new ProcessadorFalso(), _fila, _ia, new RelogioFalso(), NullLogger<FotoService>.Instance);
     }
 
     private static ArquivoRecebido Arquivo(string nome = "a.jpg", byte primeiroByte = 1, long? tamanho = null)
@@ -94,6 +97,51 @@ public class FotoServiceTests
     public async Task Excluir_apaga_o_registro_e_os_arquivos()
     {
         var foto = (await _servico.EnviarAsync(_evento.Id, [Arquivo()], _dona, Ct)).Aceitas[0];
+
+        await _servico.ExcluirAsync(_evento.Id, foto.Id, _dona, Ct);
+
+        Assert.Empty(_fotos.Todas);
+        Assert.Empty(_armazenamento.Arquivos);
+    }
+
+    [Fact]
+    public async Task Publica_na_fila_cada_foto_aceita_e_so_ela()
+    {
+        var envio = await _servico.EnviarAsync(_evento.Id, [Arquivo("boa.jpg"), Arquivo("ruim.jpg", primeiroByte: 0)], _dona, Ct);
+
+        var publicada = Assert.Single(_fila.Publicadas);
+        Assert.Equal(envio.Aceitas[0].Id, publicada.FotoId);
+        Assert.Equal(_evento.Id, publicada.EventoId);
+        Assert.Equal(1, publicada.Tentativa);
+    }
+
+    [Fact]
+    public async Task Fila_fora_do_ar_nao_perde_a_foto()
+    {
+        _fila.Fora = true;
+
+        var envio = await _servico.EnviarAsync(_evento.Id, [Arquivo()], _dona, Ct);
+
+        Assert.Single(envio.Aceitas);
+        Assert.Equal(AcheiMinhaFoto.Domain.Fotos.StatusFoto.Pendente, Assert.Single(_fotos.Todas).Status);
+        Assert.Equal(3, _armazenamento.Arquivos.Count);
+    }
+
+    [Fact]
+    public async Task Excluir_foto_apaga_os_rostos_na_ia()
+    {
+        var foto = (await _servico.EnviarAsync(_evento.Id, [Arquivo()], _dona, Ct)).Aceitas.Single();
+
+        await _servico.ExcluirAsync(_evento.Id, foto.Id, _dona, Ct);
+
+        Assert.Equal((_evento.Id, (Guid?)foto.Id), Assert.Single(_ia.Exclusoes));
+    }
+
+    [Fact]
+    public async Task Ia_fora_do_ar_nao_impede_excluir_a_foto()
+    {
+        var foto = (await _servico.EnviarAsync(_evento.Id, [Arquivo()], _dona, Ct)).Aceitas.Single();
+        _ia.FalharAoExcluir = true;
 
         await _servico.ExcluirAsync(_evento.Id, foto.Id, _dona, Ct);
 
