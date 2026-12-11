@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using RabbitMQ.Client.Exceptions;
 
 namespace AcheiMinhaFoto.Infrastructure.Mensageria;
 
@@ -31,7 +32,9 @@ public sealed class ConsumidorDeIndexacao(
             try
             {
                 await ConsumirAsync(parada);
-                return;
+                // chegou aqui porque o canal ou a conexão caiu (o broker reiniciou, por exemplo)
+                log.LogWarning("A conexão com o RabbitMQ caiu; reconectando em {Segundos} s.", EsperaParaReconectar.TotalSeconds);
+                await Task.Delay(EsperaParaReconectar, parada);
             }
             catch (OperationCanceledException) when (parada.IsCancellationRequested)
             {
@@ -57,11 +60,33 @@ public sealed class ConsumidorDeIndexacao(
         await canal.BasicConsumeAsync(TopologiaDeIndexacao.FilaPrincipal, autoAck: false, consumidor, parada);
         log.LogInformation("Consumindo a fila {Fila} com {Concorrencia} em paralelo.", TopologiaDeIndexacao.FilaPrincipal, opcoes.Value.Concorrencia);
 
-        // a recuperação automática do cliente refaz o consumidor se a conexão cair
-        await Task.Delay(Timeout.Infinite, parada);
+        // fica aqui enquanto o canal viver; se ele cair, volta para o laço, que reconecta e consome de novo
+        var caiu = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        canal.ChannelShutdownAsync += (_, _) =>
+        {
+            caiu.TrySetResult();
+            return Task.CompletedTask;
+        };
+        if (!canal.IsOpen)
+            caiu.TrySetResult();
+        await Task.WhenAny(caiu.Task, Task.Delay(Timeout.Infinite, parada));
+        parada.ThrowIfCancellationRequested();
     }
 
     private async Task TratarAsync(IChannel canal, BasicDeliverEventArgs entrega, CancellationToken parada)
+    {
+        try
+        {
+            await TratarEntregaAsync(canal, entrega, parada);
+        }
+        catch (Exception erro) when (erro is AlreadyClosedException or OperationInterruptedException)
+        {
+            // o canal caiu no meio da mensagem: sem ack, o broker a entrega de novo quando o consumo voltar
+            log.LogWarning("O canal fechou antes de confirmar a mensagem; ela será entregue de novo.");
+        }
+    }
+
+    private async Task TratarEntregaAsync(IChannel canal, BasicDeliverEventArgs entrega, CancellationToken parada)
     {
         try
         {

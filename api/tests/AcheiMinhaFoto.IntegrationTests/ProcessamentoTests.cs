@@ -258,6 +258,37 @@ public class ProcessamentoTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Consumidor_volta_sozinho_depois_que_o_broker_reinicia()
+    {
+        var c = await NovoEventoAsync();
+        var fotoAntes = await EnviarFotoAsync(c);
+        await AguardarAsync(c, fotoAntes, f => f.Status == StatusFoto.Indexada);
+
+        await api.ReiniciarFilaAsync();
+        // o broker perde a conexão; o consumidor reconecta e a fila volta a ter consumidor
+        var fotoDepois = await EnviarComRepeticaoAsync(c);
+
+        await AguardarAsync(c, fotoDepois, f => f.Status == StatusFoto.Indexada);
+    }
+
+    /// <summary>Logo depois do reinício o broker ainda pode estar subindo; a foto fica salva de qualquer jeito.</summary>
+    private static async Task<Guid> EnviarComRepeticaoAsync(Cenario c)
+    {
+        using var prazo = new CancellationTokenSource(Limite);
+        while (true)
+        {
+            try
+            {
+                return await EnviarFotoAsync(c);
+            }
+            catch (HttpRequestException) when (!prazo.IsCancellationRequested)
+            {
+                await Task.Delay(500);
+            }
+        }
+    }
+
+    [Fact]
     public async Task Saude_pronta_informa_o_rabbitmq()
     {
         var resposta = await api.CreateClient().GetAsync("/saude/pronta");

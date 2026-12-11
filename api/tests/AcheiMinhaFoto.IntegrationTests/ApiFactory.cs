@@ -21,8 +21,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     // mesma imagem do compose
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd").Build();
 
+    private static readonly int PortaDaFila = PortaLivre();
+
+    private static int PortaLivre()
+    {
+        var escuta = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        escuta.Start();
+        var porta = ((System.Net.IPEndPoint)escuta.LocalEndpoint).Port;
+        escuta.Stop();
+        return porta;
+    }
+
     // mesma imagem do compose
     private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder("rabbitmq:4-management-alpine@sha256:74a59d9520d8b80f11871ba942e8a63645050b6500b5b74c22475c91ac4ad089")
+        // porta fixa: o teste de reinício para e religa o contêiner, e uma porta aleatória mudaria
+        .WithPortBinding(PortaDaFila, 5672)
         .WithUsername("fila-de-teste").WithPassword("senha-da-fila-de-teste").Build();
 
     /// <summary>A IA dos testes: sempre disponível, com falhas que cada teste liga e desliga por evento.</summary>
@@ -59,7 +72,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Ia:Url", "http://ia.invalido.test");
         builder.UseSetting("Ia:ChaveApi", "chave-da-ia-usada-apenas-nos-testes-123456");
         builder.UseSetting("RabbitMq:Host", _rabbit.Hostname);
-        builder.UseSetting("RabbitMq:Porta", _rabbit.GetMappedPublicPort(5672).ToString());
+        builder.UseSetting("RabbitMq:Porta", PortaDaFila.ToString());
         builder.UseSetting("RabbitMq:Usuario", "fila-de-teste");
         builder.UseSetting("RabbitMq:Senha", "senha-da-fila-de-teste");
         for (var i = 0; i < 3; i++)
@@ -70,6 +83,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             servicos.RemoveAll<IServicoDeIa>();
             servicos.AddSingleton<IServicoDeIa>(Ia);
         });
+    }
+
+    /// <summary>Reinicia o broker (a porta mapeada muda se não for fixa, então o contêiner é só parado e religado).</summary>
+    public async Task ReiniciarFilaAsync()
+    {
+        await _rabbit.StopAsync();
+        await _rabbit.StartAsync();
     }
 
     public async Task InitializeAsync()

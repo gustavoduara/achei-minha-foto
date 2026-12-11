@@ -32,10 +32,10 @@ public sealed class ConexaoRabbitMq(IOptions<RabbitMqOptions> opcoes) : IAsyncDi
                 Password = o.Senha,
                 VirtualHost = o.VirtualHost,
                 ClientProvidedName = "achei-minha-foto-api",
-                // reconecta e refaz consumidores sozinho quando o broker reinicia
-                AutomaticRecoveryEnabled = true,
-                TopologyRecoveryEnabled = true,
-                NetworkRecoveryInterval = TimeSpan.FromSeconds(5),
+                // sem recuperação automática do cliente: ela não refez o consumidor depois de o broker reiniciar
+                // (fila com 0 consumidores). Quem recomeça do zero é o consumidor, e esta classe recria a conexão.
+                AutomaticRecoveryEnabled = false,
+                TopologyRecoveryEnabled = false,
             };
             _conexao = await fabrica.CreateConnectionAsync(ct);
             return _conexao;
