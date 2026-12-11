@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from app.config import Configuracoes
@@ -100,6 +101,78 @@ def relatorio(imagens, rostos, pares, problemas) -> str:
     return "\n".join(linhas) + "\n"
 
 
+def _reduzir(imagem: np.ndarray, rosto: Rosto) -> np.ndarray:
+    fator = 100 / rosto.lado_menor  # deixa o rosto com cerca de 100 px
+    return cv2.resize(imagem, None, fx=fator, fy=fator, interpolation=cv2.INTER_AREA)
+
+
+def _girar(imagem: np.ndarray, graus: float) -> np.ndarray:
+    altura, largura = imagem.shape[:2]
+    matriz = cv2.getRotationMatrix2D((largura / 2, altura / 2), graus, 1.0)
+    return cv2.warpAffine(imagem, matriz, (largura, altura), borderMode=cv2.BORDER_REPLICATE)
+
+
+def _jpeg(imagem: np.ndarray, qualidade: int) -> np.ndarray:
+    _, dados = cv2.imencode(".jpg", imagem, [cv2.IMWRITE_JPEG_QUALITY, qualidade])
+    return cv2.imdecode(dados, cv2.IMREAD_COLOR)
+
+
+# condições comuns de selfie, aplicadas às imagens de consulta
+VARIACOES = {
+    "original": lambda img, r: img,
+    "espelhada (câmera frontal)": lambda img, r: cv2.flip(img, 1),
+    "inclinada 20°": lambda img, r: _girar(img, 20),
+    "pouca luz (40% do brilho)": lambda img, r: (img * 0.4).astype(np.uint8),
+    "desfocada (gaussiana 9 px)": lambda img, r: cv2.GaussianBlur(img, (0, 0), 9),
+    "compressão forte (JPEG 15)": lambda img, r: _jpeg(img, 15),
+    "rosto pequeno (~100 px)": _reduzir,
+}
+
+
+def avaliar_variacoes(imagens, rostos, motor, limiar: float) -> list[str]:
+    config = Configuracoes(banco_url="-", chave_api="x" * 32)
+    galeria = [i for i in imagens if i["papel"] == "galeria"]
+    consultas = [i for i in imagens if i["papel"] == "consulta"]
+    linhas = [
+        "| Variação da selfie | Recusadas | Primeiro correto | Revocação | Falsos positivos |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for nome, transformar in VARIACOES.items():
+        pares, recusadas = [], 0
+        for consulta in consultas:
+            original = rostos[consulta["arquivo"]]
+            if len(original) != 1:
+                continue
+            matriz = decodificar(
+                (RAIZ / "imagens" / consulta["arquivo"]).read_bytes(), config.pixels_maximos
+            )
+            achados = motor.detectar(transformar(matriz, original[0]))
+            if len(achados) != 1 or achados[0].lado_menor < config.rosto_minimo_selfie_px:
+                recusadas += 1
+                continue
+            pessoa = consulta["pessoas"][0]
+            for foto in galeria:
+                uteis = [
+                    r
+                    for r in rostos[foto["arquivo"]]
+                    if r.lado_menor >= config.rosto_minimo_indexacao_px
+                ]
+                if uteis:
+                    melhor = max(float(r.embedding @ achados[0].embedding) for r in uteis)
+                    pares.append(
+                        Par(consulta["arquivo"], foto["arquivo"], melhor, pessoa in foto["pessoas"])
+                    )
+        if pares:
+            r = varrer(pares, [limiar])[0]
+            linhas.append(
+                f"| {nome} | {recusadas} de {len(consultas)} | {primeiro_lugar_correto(pares):.0%} "
+                f"| {r.revocacao:.0%} | {r.falsos_positivos} |"
+            )
+        else:
+            linhas.append(f"| {nome} | {recusadas} de {len(consultas)} | n/d | n/d | n/d |")
+    return linhas
+
+
 def main() -> int:
     argumentos = argparse.ArgumentParser()
     argumentos.add_argument("--saida")
@@ -112,6 +185,8 @@ def main() -> int:
     rostos = detectar_todas(imagens, motor)
     pares, problemas = montar_pares(imagens, rostos, config.rosto_minimo_indexacao_px)
     texto = relatorio(imagens, rostos, pares, problemas)
+    texto += f"\nCom o limiar padrão ({config.limiar_padrao}), por variação da consulta:\n\n"
+    texto += "\n".join(avaliar_variacoes(imagens, rostos, motor, config.limiar_padrao)) + "\n"
     print(texto)
     if dados.saida:
         Path(dados.saida).write_text(texto, encoding="utf-8", newline="\n")
