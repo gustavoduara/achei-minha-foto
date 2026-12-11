@@ -28,6 +28,18 @@ services:
       timeout: 5s
       retries: 20
 
+  ia:
+    build: ./ai-service
+    restart: unless-stopped
+    environment:
+      IA_BANCO_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      IA_CHAVE_API: ${IA_CHAVE_API:?defina no arquivo .env}
+    ports:
+      - "127.0.0.1:${IA_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     restart: unless-stopped
