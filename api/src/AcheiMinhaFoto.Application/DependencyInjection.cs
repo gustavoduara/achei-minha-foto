@@ -2,6 +2,7 @@ using System.Globalization;
 using AcheiMinhaFoto.Application.Autenticacao;
 using AcheiMinhaFoto.Application.Eventos;
 using AcheiMinhaFoto.Application.Fotos;
+using AcheiMinhaFoto.Application.Indexacao;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +18,9 @@ public static class DependencyInjection
         services.AddScoped<AutenticacaoService>();
         services.AddScoped<EventoService>();
         services.AddScoped<FotoService>();
+        services.AddScoped<IndexadorDeFotos>();
+        services.AddScoped<RecuperadorDeFotos>();
+        services.AddScoped<ProcessamentoDeFotosService>();
 
         return services;
     }
