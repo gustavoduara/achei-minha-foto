@@ -32,8 +32,20 @@ public interface IServicoDeIa
 
     Task ExcluirFotoAsync(Guid eventoId, Guid fotoId, CancellationToken ct);
 
-    Task ExcluirEventoAsync(Guid eventoId, CancellationToken ct);
+    /// <returns>Quantos rostos foram apagados.</returns>
+    Task<int> ExcluirEventoAsync(Guid eventoId, CancellationToken ct);
+
+    /// <summary>Compara a selfie, que existe só em memória, com os rostos do evento.</summary>
+    /// <exception cref="Domain.Comum.RegraDeNegocioException">A selfie não serve (sem rosto, vários rostos, rosto pequeno).</exception>
+    /// <exception cref="FalhaTemporariaException">O serviço está fora do ar ou ocupado.</exception>
+    Task<IReadOnlyList<FotoEncontrada>> BuscarAsync(Guid eventoId, byte[] selfie, CancellationToken ct);
+
+    /// <summary>Apaga os rostos do evento parecidos com a selfie, a pedido do titular.</summary>
+    /// <returns>Quantos rostos foram apagados.</returns>
+    Task<int> ExcluirRostosDoTitularAsync(Guid eventoId, byte[] selfie, CancellationToken ct);
 }
+
+public record FotoEncontrada(Guid FotoId, double Similaridade);
 
 public interface IFilaDeIndexacao
 {

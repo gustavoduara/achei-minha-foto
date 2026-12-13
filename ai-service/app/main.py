@@ -69,6 +69,21 @@ def excluir_foto(
     return ExclusaoResposta(rostos_removidos=servico.excluir_foto(evento_id, foto_id))
 
 
+@v1.post("/eventos/{evento_id}/rostos/excluir-semelhantes", response_model=ExclusaoResposta)
+def excluir_do_titular(
+    requisicao: Request,
+    evento_id: UUID,
+    selfie: UploadFile = File(),
+    limiar: float | None = Form(default=None, ge=0.0, le=1.0),
+    servico: ServicoDeRostos = Depends(_servico),
+) -> ExclusaoResposta:
+    """Apaga os rostos do evento parecidos com a selfie, a pedido do titular dos dados."""
+    conteudo = _ler(selfie, requisicao.app.state.config.tamanho_maximo_bytes)
+    return ExclusaoResposta(
+        rostos_removidos=servico.excluir_do_titular(evento_id, conteudo, limiar)
+    )
+
+
 @v1.delete("/eventos/{evento_id}/rostos", response_model=ExclusaoResposta)
 def excluir_evento(
     evento_id: UUID, servico: ServicoDeRostos = Depends(_servico)

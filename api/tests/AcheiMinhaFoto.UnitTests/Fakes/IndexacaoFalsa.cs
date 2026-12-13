@@ -26,12 +26,36 @@ internal sealed class IaFalsa : IServicoDeIa
         return Task.CompletedTask;
     }
 
-    public Task ExcluirEventoAsync(Guid eventoId, CancellationToken ct)
+    public int RostosDoEvento { get; set; } = 3;
+
+    public Task<int> ExcluirEventoAsync(Guid eventoId, CancellationToken ct)
     {
         if (FalharAoExcluir)
             throw new FalhaTemporariaException("ia fora do ar");
         Exclusoes.Add((eventoId, null));
-        return Task.CompletedTask;
+        return Task.FromResult(RostosDoEvento);
+    }
+
+    public List<FotoEncontrada> Encontradas { get; } = [];
+    public List<(Guid Evento, int Bytes)> Buscas { get; } = [];
+    public List<(Guid Evento, int Bytes)> ExclusoesDoTitular { get; } = [];
+    public int RostosDoTitular { get; set; } = 2;
+    public Exception? FalhaNaBusca { get; set; }
+
+    public Task<IReadOnlyList<FotoEncontrada>> BuscarAsync(Guid eventoId, byte[] selfie, CancellationToken ct)
+    {
+        if (FalhaNaBusca is not null)
+            throw FalhaNaBusca;
+        Buscas.Add((eventoId, selfie.Length));
+        return Task.FromResult<IReadOnlyList<FotoEncontrada>>([.. Encontradas]);
+    }
+
+    public Task<int> ExcluirRostosDoTitularAsync(Guid eventoId, byte[] selfie, CancellationToken ct)
+    {
+        if (FalhaNaBusca is not null)
+            throw FalhaNaBusca;
+        ExclusoesDoTitular.Add((eventoId, selfie.Length));
+        return Task.FromResult(RostosDoTitular);
     }
 }
 

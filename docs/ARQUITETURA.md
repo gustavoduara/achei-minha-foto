@@ -104,18 +104,35 @@ O hub SignalR `/hubs/progresso` exige login de fotógrafo ou admin. O cliente ch
 
 ## Fluxo de busca
 
+A busca é pública, mas só funciona com o consentimento do convidado e é isolada por evento. O `eventoId` que chega à IA sai do banco (pelo código de acesso), nunca do cliente, e as fotos devolvidas são conferidas contra o evento antes de responder. Detalhes no [ADR 17](adr/0017-lgpd-consentimento-e-retencao.md) e em [LGPD.md](LGPD.md).
+
 ```mermaid
 sequenceDiagram
   participant C as Convidado
   participant A as API
+  participant D as PostgreSQL
   participant I as Serviço de IA
-  C->>A: código de acesso do evento
-  C->>A: aceita o termo de consentimento
-  C->>A: envia a selfie
-  A->>I: busca restrita ao evento
-  Note over I: a selfie fica só em memória
-  I-->>A: fotos ordenadas por similaridade
-  A-->>C: galeria com marca d'água
+  C->>A: aceita o termo (código de acesso)
+  A->>D: grava consentimento (hash do segredo) e auditoria
+  A-->>C: comprovante
+  C->>A: selfie + X-Consentimento
+  A->>D: evento pelo código; consentimento válido para este evento?
+  A->>I: eventoId (do banco) + selfie em memória
+  I->>I: compara só com os rostos desse evento
+  I-->>A: fotos parecidas
+  A->>D: mantém só fotos indexadas do evento
+  A-->>C: miniaturas e visualizações com marca d'água
+```
+
+### Retenção e direitos do titular
+
+```mermaid
+flowchart LR
+  J[Job a cada hora] -->|data + retenção venceu| X[Apaga rostos do evento na IA]
+  X --> M[Marca BiometriaExcluidaEm: busca fecha]
+  M --> L[Auditoria: tipo, evento, quantidade]
+  T[Titular] -->|selfie + comprovante| E[IA apaga só rostos parecidos]
+  E --> R[Revoga consentimento + auditoria]
 ```
 
 ## Modelo de dados

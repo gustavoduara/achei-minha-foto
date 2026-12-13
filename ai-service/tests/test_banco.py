@@ -117,5 +117,19 @@ def test_excluir_evento_apaga_tudo_dele(repositorio):
     assert len(repositorio.buscar(outro, _rosto([1, 0]).embedding, 0.0, 10)) == 1
 
 
+def test_excluir_semelhantes_preserva_os_outros_rostos_e_eventos(repositorio):
+    evento, outro, foto = uuid4(), uuid4(), uuid4()
+    repositorio.substituir(evento, foto, [_rosto([1, 0]), _rosto([0, 1])])
+    repositorio.substituir(outro, uuid4(), [_rosto([1, 0])])
+
+    removidos = repositorio.excluir_semelhantes(evento, _rosto([1, 0.01]).embedding, 0.9)
+
+    assert removidos == 1
+    achadas = repositorio.buscar(evento, _rosto([0, 1]).embedding, 0.9, 10)
+    assert [c.foto_id for c in achadas] == [foto]
+    assert repositorio.buscar(evento, _rosto([1, 0]).embedding, 0.9, 10) == []
+    assert len(repositorio.buscar(outro, _rosto([1, 0]).embedding, 0.9, 10)) == 1
+
+
 def test_pronto_depende_do_banco(repositorio):
     assert repositorio.pronto() is True

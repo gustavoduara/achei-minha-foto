@@ -45,19 +45,7 @@ class ServicoDeRostos:
         self, evento_id: UUID, selfie: bytes, limiar: float | None, limite: int | None
     ) -> BuscaResposta:
         """Compara a selfie, que existe só em memória, com os rostos do evento."""
-        rostos = self._detectar(selfie)
-        if not rostos:
-            raise ErroDeNegocio(422, "nenhum_rosto", "Não encontramos um rosto na selfie.")
-        if len(rostos) > 1:
-            raise ErroDeNegocio(
-                422, "varios_rostos", "Há mais de um rosto na imagem. Envie uma selfie só sua."
-            )
-        rosto = rostos[0]
-        if rosto.lado_menor < self._config.rosto_minimo_selfie_px:
-            raise ErroDeNegocio(
-                422, "rosto_pequeno", "O rosto está pequeno demais. Aproxime-se da câmera."
-            )
-
+        rosto = self._rosto_da_selfie(selfie)
         limiar_usado = self._config.limiar_padrao if limiar is None else limiar
         limite_usado = min(limite or self._config.limite_padrao, self._config.limite_maximo)
         encontradas = self._repositorio.buscar(
@@ -76,6 +64,14 @@ class ServicoDeRostos:
             ],
         )
 
+    def excluir_do_titular(self, evento_id: UUID, selfie: bytes, limiar: float | None) -> int:
+        """Apaga do evento os rostos parecidos com a selfie, que existe só em memória."""
+        rosto = self._rosto_da_selfie(selfie)
+        limiar_usado = self._config.limiar_padrao if limiar is None else limiar
+        removidos = self._repositorio.excluir_semelhantes(evento_id, rosto.embedding, limiar_usado)
+        log.info("rostos do titular removidos evento=%s total=%d", evento_id, removidos)
+        return removidos
+
     def excluir_foto(self, evento_id: UUID, foto_id: UUID) -> int:
         return self._repositorio.excluir_foto(evento_id, foto_id)
 
@@ -83,6 +79,21 @@ class ServicoDeRostos:
         removidos = self._repositorio.excluir_evento(evento_id)
         log.info("rostos do evento removidos evento=%s total=%d", evento_id, removidos)
         return removidos
+
+    def _rosto_da_selfie(self, selfie: bytes) -> Rosto:
+        rostos = self._detectar(selfie)
+        if not rostos:
+            raise ErroDeNegocio(422, "nenhum_rosto", "Não encontramos um rosto na selfie.")
+        if len(rostos) > 1:
+            raise ErroDeNegocio(
+                422, "varios_rostos", "Há mais de um rosto na imagem. Envie uma selfie só sua."
+            )
+        rosto = rostos[0]
+        if rosto.lado_menor < self._config.rosto_minimo_selfie_px:
+            raise ErroDeNegocio(
+                422, "rosto_pequeno", "O rosto está pequeno demais. Aproxime-se da câmera."
+            )
+        return rosto
 
     def _detectar(self, conteudo: bytes) -> list[Rosto]:
         imagem = decodificar(conteudo, self._config.pixels_maximos)

@@ -22,7 +22,7 @@ public class PersistenciaTests(ApiFactory api)
         evento.Publicar();
         var foto = Foto.Criar(evento.Id, "a.jpg", "jpg", "image/jpeg", 10, agora);
         var pedido = Pedido.Criar(evento, [foto], "comprador@exemplo.test", agora);
-        var consentimento = ConsentimentoLGPD.Registrar(evento.Id, "1.0", "Encontrar fotos", agora);
+        var consentimento = ConsentimentoLGPD.Registrar(evento.Id, "1.0", "Encontrar fotos", new string('a', 64), agora);
 
         await using (var escopo = api.Services.CreateAsyncScope())
         {

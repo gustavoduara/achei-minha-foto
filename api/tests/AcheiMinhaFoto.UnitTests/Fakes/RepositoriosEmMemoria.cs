@@ -1,4 +1,6 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Domain.Auditoria;
+using AcheiMinhaFoto.Domain.Consentimentos;
 using AcheiMinhaFoto.Domain.Eventos;
 using AcheiMinhaFoto.Domain.Fotos;
 using AcheiMinhaFoto.Domain.Usuarios;
@@ -59,6 +61,12 @@ internal sealed class EventosEmMemoria : IEventoRepository
     public Task<Evento?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         Task.FromResult(Todos.Find(e => e.Id == id));
 
+    public Task<Evento?> ObterPorCodigoAsync(string codigoAcesso, CancellationToken ct) =>
+        Task.FromResult(Todos.Find(e => e.CodigoAcesso == codigoAcesso));
+
+    public Task<IReadOnlyList<Evento>> ListarComBiometriaVencidaAsync(DateOnly hoje, int limite, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Evento>>([.. Todos.Where(e => e.BiometriaVenceu(hoje)).OrderBy(e => e.Data).Take(limite)]);
+
     public Task<Pagina<Evento>> ListarAsync(Guid? fotografoId, int numero, int tamanho, CancellationToken ct)
     {
         var filtrados = Todos.Where(e => fotografoId is null || e.FotografoId == fotografoId).ToList();
@@ -82,6 +90,9 @@ internal sealed class FotosEmMemoria : IFotoRepository
 
     public Task<Foto?> ObterPorIdAsync(Guid fotoId, CancellationToken ct) =>
         Task.FromResult(Todas.Find(f => f.Id == fotoId));
+
+    public Task<IReadOnlyList<Foto>> ListarIndexadasPorIdsAsync(Guid eventoId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId && f.Status == StatusFoto.Indexada && ids.Contains(f.Id))]);
 
     public Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId && f.Status == status)]);
@@ -118,4 +129,21 @@ internal sealed class FotosEmMemoria : IFotoRepository
     }
 
     public void Remover(Foto foto) => Todas.Remove(foto);
+}
+
+internal sealed class ConsentimentosEmMemoria : IConsentimentoRepository
+{
+    public List<ConsentimentoLGPD> Todos { get; } = [];
+
+    public Task<ConsentimentoLGPD?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
+        Task.FromResult(Todos.Find(c => c.Id == id));
+
+    public void Adicionar(ConsentimentoLGPD consentimento) => Todos.Add(consentimento);
+}
+
+internal sealed class AuditoriaEmMemoria : IAuditoriaRepository
+{
+    public List<RegistroDeAuditoria> Todos { get; } = [];
+
+    public void Adicionar(RegistroDeAuditoria registro) => Todos.Add(registro);
 }

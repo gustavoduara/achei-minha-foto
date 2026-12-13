@@ -69,6 +69,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("AdminInicial:Email", AdminEmail);
         builder.UseSetting("AdminInicial:Senha", AdminSenha);
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        // os testes fazem centenas de chamadas do mesmo "IP"; os testes de limite usam uma factory própria
+        builder.UseSetting("Limites:PublicoPorMinuto", "100000");
+        builder.UseSetting("Limites:AutenticacaoPorMinuto", "100000");
+        builder.UseSetting("Limites:GlobalPorMinuto", "100000");
         builder.UseSetting("Ia:Url", "http://ia.invalido.test");
         builder.UseSetting("Ia:ChaveApi", "chave-da-ia-usada-apenas-nos-testes-123456");
         builder.UseSetting("RabbitMq:Host", _rabbit.Hostname);

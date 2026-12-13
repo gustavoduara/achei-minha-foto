@@ -51,6 +51,16 @@ class RepositorioFalso:
         achadas.sort(key=lambda c: -c.similaridade)
         return achadas[:limite]
 
+    def excluir_semelhantes(self, evento_id, embedding, limiar) -> int:
+        removidos = 0
+        for (evento, foto), rostos in list(self.dados.items()):
+            if evento != evento_id:
+                continue
+            ficam = [r for r in rostos if float(r.embedding @ embedding) < limiar]
+            removidos += len(rostos) - len(ficam)
+            self.dados[(evento, foto)] = ficam
+        return removidos
+
     def excluir_foto(self, evento_id, foto_id) -> int:
         return len(self.dados.pop((evento_id, foto_id), []))
 

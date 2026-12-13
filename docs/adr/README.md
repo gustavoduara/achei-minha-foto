@@ -16,3 +16,4 @@
 - [14. Versões públicas sempre com marca d'água e sem metadados](0014-versoes-publicas-das-fotos.md)
 - [15. O serviço de IA recebe os bytes da imagem, sem acesso ao armazenamento](0015-ia-recebe-os-bytes-da-imagem.md)
 - [16. Fila de indexação: retentativas com espera, DLQ e varredura de recuperação](0016-fila-de-indexacao.md)
+- [17. LGPD: consentimento por evento, busca isolada e exclusão dos rostos](0017-lgpd-consentimento-e-retencao.md)

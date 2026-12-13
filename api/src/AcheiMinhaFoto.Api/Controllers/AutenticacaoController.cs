@@ -1,13 +1,16 @@
 using AcheiMinhaFoto.Api.Autenticacao;
+using AcheiMinhaFoto.Api.Seguranca;
 using AcheiMinhaFoto.Application.Autenticacao;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AcheiMinhaFoto.Api.Controllers;
 
 /// <summary>Cadastro e sessão.</summary>
 [ApiController]
 [Route("api/auth")]
+[EnableRateLimiting(LimitesDeRequisicao.PoliticaDeAutenticacao)]
 [Produces("application/json")]
 public class AutenticacaoController(AutenticacaoService servico) : ControllerBase
 {

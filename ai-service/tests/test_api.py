@@ -197,3 +197,50 @@ def test_exclusao_por_foto_e_por_evento(cliente, motor, repositorio):
     assert todas.json() == {"rostos_removidos": 2}
     assert repositorio.dados == {}
     assert cliente.delete(f"/v1/eventos/{evento}/rostos").status_code == 401
+
+
+def _excluir_do_titular(cliente, evento, selfie=None, cabecalho=CABECALHO, **dados):
+    return cliente.post(
+        f"/v1/eventos/{evento}/rostos/excluir-semelhantes",
+        data={k: str(v) for k, v in dados.items()},
+        files={
+            "selfie": ("selfie.jpg", gerar_imagem() if selfie is None else selfie, "image/jpeg")
+        },
+        headers=cabecalho,
+    )
+
+
+def test_exclusao_do_titular_remove_so_os_rostos_parecidos(cliente, motor, repositorio):
+    evento, foto = uuid4(), uuid4()
+    motor.rostos = [rosto([1, 0]), rosto([0, 1])]
+    _indexar(cliente, evento, foto)
+
+    motor.rostos = [rosto([1, 0])]
+    resposta = _excluir_do_titular(cliente, evento, limiar=0.9)
+
+    assert resposta.status_code == 200
+    assert resposta.json() == {"rostos_removidos": 1}
+    # o outro rosto da mesma foto continua na busca
+    restantes = repositorio.dados[(evento, foto)]
+    assert len(restantes) == 1 and float(restantes[0].embedding @ rosto([0, 1]).embedding) > 0.99
+
+
+def test_exclusao_do_titular_nao_toca_em_outro_evento(cliente, motor, repositorio):
+    evento, outro = uuid4(), uuid4()
+    motor.rostos = [rosto([1, 0])]
+    _indexar(cliente, evento, uuid4())
+    _indexar(cliente, outro, uuid4())
+
+    _excluir_do_titular(cliente, evento, limiar=0.9)
+
+    assert sum(len(r) for (e, _), r in repositorio.dados.items() if e == outro) == 1
+
+
+def test_exclusao_do_titular_exige_chave_e_selfie_valida(cliente, motor):
+    evento = uuid4()
+
+    assert _excluir_do_titular(cliente, evento, cabecalho={}).status_code == 401
+    motor.rostos = []
+    assert _excluir_do_titular(cliente, evento).status_code == 422
+    motor.rostos = [rosto([1, 0]), rosto([0, 1])]
+    assert _excluir_do_titular(cliente, evento).status_code == 422

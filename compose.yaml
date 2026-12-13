@@ -17,6 +17,7 @@ services:
       Armazenamento__ChaveSecreta: ${MINIO_APP_PASSWORD}
       Ia__Url: http://ia:8000
       Ia__ChaveApi: ${IA_CHAVE_API:?defina no arquivo .env}
+      Cors__Origens__0: ${CORS_ORIGEM:-}
       RabbitMq__Host: rabbitmq
       RabbitMq__Usuario: ${RABBITMQ_USER}
       RabbitMq__Senha: ${RABBITMQ_PASSWORD}

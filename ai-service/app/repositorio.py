@@ -74,6 +74,18 @@ class RepositorioDeRostos:
             ).fetchall()
         return [Correspondencia(foto_id, float(sim)) for foto_id, sim in linhas]
 
+    def excluir_semelhantes(self, evento_id: UUID, embedding: np.ndarray, limiar: float) -> int:
+        """Apaga só os rostos do evento parecidos com o embedding (direito de exclusão do titular).
+
+        Os outros rostos da mesma foto ficam, para não tirar terceiros da busca.
+        """
+        with self._pool.connection() as conexao:
+            return conexao.execute(
+                "DELETE FROM ia.rostos WHERE evento_id = %(evento)s"
+                " AND 1 - (embedding <=> %(v)s) >= %(limiar)s",
+                {"evento": evento_id, "v": embedding, "limiar": limiar},
+            ).rowcount
+
     def excluir_foto(self, evento_id: UUID, foto_id: UUID) -> int:
         with self._pool.connection() as conexao:
             return conexao.execute(
