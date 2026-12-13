@@ -8,6 +8,8 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Evento } from '../../../core/api/modelos';
 import { Confirmacao } from '../../../shared/confirmacao';
+import { CRIAR_CONEXAO } from '../progresso/conexao';
+import { ConexaoFalsa } from '../progresso/conexao-falsa';
 import { DetalheDoEvento } from './detalhe-do-evento';
 
 registerLocaleData(localePt);
@@ -37,6 +39,7 @@ describe('detalhe do evento', () => {
         provideHttpClientTesting(),
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         { provide: Confirmacao, useValue: { perguntar } },
+        { provide: CRIAR_CONEXAO, useValue: () => new ConexaoFalsa() },
       ],
     });
   });

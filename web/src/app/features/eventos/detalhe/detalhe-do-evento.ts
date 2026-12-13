@@ -10,6 +10,7 @@ import { mensagemDeErro } from '../../../core/erros/mensagem-de-erro';
 import { Confirmacao } from '../../../shared/confirmacao';
 import { EnvioDeFotos } from '../envio/envio-de-fotos';
 import { FilaDeEnvio } from '../envio/fila-de-envio';
+import { FotosDoEvento } from '../fotos/fotos-do-evento';
 import { NOME_DO_STATUS } from '../status';
 import { Compartilhar } from './compartilhar';
 
@@ -20,6 +21,7 @@ import { Compartilhar } from './compartilhar';
     CurrencyPipe,
     DatePipe,
     EnvioDeFotos,
+    FotosDoEvento,
     MatButtonModule,
     MatProgressBarModule,
     RouterLink,

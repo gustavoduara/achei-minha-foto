@@ -1,0 +1,85 @@
+<h2>Fotos do evento</h2>
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert">{{ mensagem }}</p>
+}
+
+@if (resumo(); as r) {
+  @if (r.total) {
+    <p role="status">
+      {{ r.indexadas }} de {{ r.total }} prontas
+      @if (r.pendentes + r.processando) {
+        · {{ r.pendentes + r.processando }} em processamento
+      }
+      @if (r.falharam) {
+        · {{ r.falharam }} com falha
+      }
+    </p>
+    <mat-progress-bar mode="determinate" [value]="percentual()" aria-label="Indexação das fotos" />
+  } @else {
+    <p>Nenhuma foto enviada ainda.</p>
+  }
+}
+
+<div class="acoes">
+  @if (resumo()?.falharam) {
+    <button matButton="outlined" type="button" (click)="reprocessarFalhas()">
+      Reprocessar as que falharam
+    </button>
+  }
+  @if (!progresso.conectado()) {
+    <span>Atualização ao vivo desconectada.</span>
+    <button matButton type="button" (click)="carregar()">Atualizar</button>
+  }
+</div>
+
+<ul class="grade">
+  @for (foto of fotos(); track foto.id) {
+    <li>
+      <a [href]="foto.urlVisualizacao" target="_blank" rel="noopener">
+        <img [src]="foto.urlMiniatura" [alt]="foto.nomeOriginal" loading="lazy" />
+      </a>
+      <span class="status" [attr.data-status]="foto.status">
+        {{ nomeDoStatus[foto.status] }}
+        @if (foto.status === 'Indexada') {
+          · {{ foto.quantidadeRostos }}
+          {{ foto.quantidadeRostos === 1 ? 'rosto' : 'rostos' }}
+        }
+      </span>
+      @if (foto.motivoDaFalha) {
+        <span class="erro">{{ foto.motivoDaFalha }}</span>
+      }
+      <div class="acoes">
+        @if (foto.status === 'Falhou') {
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Reprocessar ' + foto.nomeOriginal"
+            (click)="reprocessar(foto)"
+          >
+            Reprocessar
+          </button>
+        }
+        <button
+          matButton
+          type="button"
+          [attr.aria-label]="'Excluir ' + foto.nomeOriginal"
+          (click)="excluir(foto)"
+        >
+          Excluir
+        </button>
+      </div>
+    </li>
+  }
+</ul>
+
+@if (total() > tamanho() || pagina() > 1) {
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamanho()"
+    [pageIndex]="pagina() - 1"
+    [pageSizeOptions]="[30, 60, 100]"
+    (page)="mudarDePagina($event)"
+    aria-label="Páginas de fotos"
+  />
+}
