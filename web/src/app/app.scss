@@ -43,7 +43,14 @@
   }
 }
 
+// no celular: marca numa linha, navegação na outra
 @media (max-width: 36rem) {
+  .marca {
+    flex-basis: 100%;
+    padding-top: 0.5rem;
+    line-height: 1.5rem;
+  }
+
   .nome {
     display: none;
   }
