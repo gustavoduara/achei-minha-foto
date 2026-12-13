@@ -47,6 +47,12 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'vendas',
+    canActivate: [exigirPainel],
+    title: 'Vendas · Achei Minha Foto',
+    loadComponent: () => import('./features/vendas/vendas').then((m) => m.Vendas),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'eventos' },
   { path: '**', redirectTo: 'eventos' },
 ];
