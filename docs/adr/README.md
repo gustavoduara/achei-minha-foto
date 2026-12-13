@@ -17,3 +17,4 @@
 - [15. O serviço de IA recebe os bytes da imagem, sem acesso ao armazenamento](0015-ia-recebe-os-bytes-da-imagem.md)
 - [16. Fila de indexação: retentativas com espera, DLQ e varredura de recuperação](0016-fila-de-indexacao.md)
 - [17. LGPD: consentimento por evento, busca isolada e exclusão dos rostos](0017-lgpd-consentimento-e-retencao.md)
+- [18. Front do fotógrafo: standalone com signals, sessão e proxy de desenvolvimento](0018-front-do-fotografo.md)
