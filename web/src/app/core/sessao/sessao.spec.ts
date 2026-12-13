@@ -155,4 +155,21 @@ describe('sessão', () => {
       refreshToken: 'refresh-1',
     });
   });
+
+  it('entrega à conexão em tempo real um token que não está para vencer', async () => {
+    const vencido = sessao.entrar('ana@exemplo.test', 'senha-bem-longa').subscribe();
+    servidor
+      .expectOne('/api/auth/login')
+      .flush({ ...tokens('1'), expiraEm: new Date(Date.now() + 10_000).toISOString() });
+    vencido.unsubscribe();
+
+    const pedido = sessao.tokenAtualizado();
+    await assentar();
+    servidor
+      .expectOne('/api/auth/refresh')
+      .flush({ ...tokens('2'), expiraEm: new Date(Date.now() + 600_000).toISOString() });
+
+    expect(await pedido).toBe('acesso-2');
+    expect(await sessao.tokenAtualizado()).toBe('acesso-2');
+  });
 });

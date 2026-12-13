@@ -19,6 +19,7 @@ export class Sessao {
 
   private readonly usuarioAtual = signal<Usuario | null>(null);
   private token: string | null = null;
+  private expiraEm = 0;
   private renovacao: Observable<Tokens> | null = null;
 
   readonly usuario = this.usuarioAtual.asReadonly();
@@ -31,6 +32,21 @@ export class Sessao {
 
   tokenDeAcesso(): string | null {
     return this.token;
+  }
+
+  /**
+   * Para quem não passa pelo interceptor (a conexão em tempo real): renova antes se o token
+   * estiver para vencer.
+   */
+  async tokenAtualizado(): Promise<string> {
+    if (this.token && this.expiraEm - Date.now() > 30_000) {
+      return this.token;
+    }
+    try {
+      return (await firstValueFrom(this.renovar())).accessToken;
+    } catch {
+      return this.token ?? '';
+    }
   }
 
   entrar(email: string, senha: string): Observable<Tokens> {
@@ -118,6 +134,7 @@ export class Sessao {
 
   private abrir(tokens: Tokens): void {
     this.token = tokens.accessToken;
+    this.expiraEm = Date.parse(tokens.expiraEm);
     this.usuarioAtual.set(tokens.usuario);
     this.armazenamento.gravar(tokens.refreshToken);
   }
