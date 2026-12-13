@@ -1,0 +1,48 @@
+<div class="topo">
+  <h1>Meus eventos</h1>
+  <a matButton="filled" routerLink="/eventos/novo">Novo evento</a>
+</div>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando eventos" />
+}
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert">{{ mensagem }}</p>
+  <button matButton type="button" (click)="carregar()">Tentar de novo</button>
+} @else if (!carregando() && eventos().length === 0) {
+  <p>Nenhum evento por aqui ainda. Crie o primeiro para começar a enviar as fotos.</p>
+}
+
+<ul class="grade">
+  @for (evento of eventos(); track evento.id) {
+    <li>
+      <a class="atalho" [routerLink]="['/eventos', evento.id]">
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <h2>{{ evento.nome }}</h2>
+            <p>{{ evento.data | date: 'longDate' }}</p>
+            @if (evento.local) {
+              <p>{{ evento.local }}</p>
+            }
+            <p>{{ evento.precoPorFoto | currency: 'BRL' }} por foto</p>
+            <p class="status" [attr.data-status]="evento.status">
+              {{ nomeDoStatus[evento.status] }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+      </a>
+    </li>
+  }
+</ul>
+
+@if (total() > tamanho() || pagina() > 1) {
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamanho()"
+    [pageIndex]="pagina() - 1"
+    [pageSizeOptions]="[12, 24, 48]"
+    (page)="mudarDePagina($event)"
+    aria-label="Páginas de eventos"
+  />
+}

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { somenteVisitante } from './core/sessao/guardas';
+import { exigirPainel, somenteVisitante } from './core/sessao/guardas';
 
 export const routes: Routes = [
   {
@@ -13,6 +13,30 @@ export const routes: Routes = [
     canActivate: [somenteVisitante],
     title: 'Criar conta · Achei Minha Foto',
     loadComponent: () => import('./features/conta/criar-conta').then((m) => m.CriarConta),
+  },
+  {
+    path: 'eventos',
+    canActivate: [exigirPainel],
+    children: [
+      {
+        path: '',
+        title: 'Eventos · Achei Minha Foto',
+        loadComponent: () =>
+          import('./features/eventos/lista-de-eventos').then((m) => m.ListaDeEventos),
+      },
+      {
+        path: 'novo',
+        title: 'Novo evento · Achei Minha Foto',
+        loadComponent: () =>
+          import('./features/eventos/formulario-de-evento').then((m) => m.FormularioDeEvento),
+      },
+      {
+        path: ':id/editar',
+        title: 'Editar evento · Achei Minha Foto',
+        loadComponent: () =>
+          import('./features/eventos/formulario-de-evento').then((m) => m.FormularioDeEvento),
+      },
+    ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'eventos' },
   { path: '**', redirectTo: 'eventos' },
