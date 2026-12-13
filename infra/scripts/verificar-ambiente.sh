@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-docker compose up -d --build --wait postgres minio rabbitmq api ia
+docker compose up -d --build --wait postgres minio rabbitmq api ia web
 
 extensao=$(docker compose exec -T postgres sh -c \
   'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select 1 from pg_extension where extname = '\''vector'\''"')
@@ -20,5 +20,11 @@ porta_ia=$(docker compose port ia 8000 | cut -d: -f2)
 status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:${porta_ia}/v1/buscar")
 test "$status" = "401" || { echo "o serviço de ia respondeu $status sem chave, esperava 401"; exit 1; }
 curl -sf -o /dev/null "http://127.0.0.1:${porta_ia}/saude/pronta" || { echo "o serviço de ia não ficou pronto"; exit 1; }
+
+porta_web=$(docker compose port web 80 | cut -d: -f2)
+curl -sf "http://127.0.0.1:${porta_web}/eventos" | grep -q "<app-root" || { echo "o front não respondeu"; exit 1; }
+curl -sfI "http://127.0.0.1:${porta_web}/" | grep -qi "^content-security-policy:" || { echo "o front está sem política de conteúdo"; exit 1; }
+status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/api/auth/eu")
+test "$status" = "401" || { echo "o front não repassou /api (respondeu $status)"; exit 1; }
 
 echo "ambiente ok"
