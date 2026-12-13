@@ -1,59 +1,41 @@
-# AcheiMinhaFotoWeb
+# Front-end (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Painel do fotógrafo. As decisões estão no [ADR 18](../docs/adr/0018-front-do-fotografo.md).
 
-## Development server
+## Rodar
 
-To start a local development server, run:
+Com o ambiente todo (`docker compose up -d --build` na raiz), o painel fica em <http://localhost:8088>.
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Para desenvolver com recarga automática, deixe a API de pé e rode:
 
 ```bash
-ng generate component component-name
+cd web
+npm ci
+npm start          # http://localhost:4200, com proxy para a API em localhost:5080
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+As miniaturas vêm direto do MinIO. No desenvolvimento com `npm start` não há política de conteúdo;
+no contêiner, a origem permitida é `ARQUIVOS_ORIGEM` (ver `compose.yaml`).
+
+### Conta de teste local
+
+Só para o ambiente da sua máquina: crie em **Criar conta** com `fotografa@exemplo.test` e a senha
+`senha-de-exemplo-123`.
+
+## Conferir
 
 ```bash
-ng generate --help
+npm run lint
+npx prettier --check "src/**/*.{ts,html,scss}"
+npm test -- --watch=false
+npm run build
 ```
 
-## Building
+## Organização
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/app/core` | contratos e chamadas da API, sessão (token, renovação, guards) e tradução de erros |
+| `src/app/features` | telas: conta, eventos (lista, formulário, detalhe, envio, fotos, progresso) e vendas |
+| `src/app/shared` | o que mais de uma tela usa |
+| `nginx` | configuração do contêiner de produção |
