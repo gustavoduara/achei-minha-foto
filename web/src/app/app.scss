@@ -1,0 +1,50 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  height: auto;
+  min-height: 4rem;
+  background: var(--mat-sys-surface-container);
+}
+
+.marca {
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+  text-decoration: none;
+  margin-right: 0.5rem;
+}
+
+.navegacao .ativo {
+  background: var(--mat-sys-secondary-container);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.nome {
+  font: var(--mat-sys-body-medium);
+}
+
+// só aparece quando recebe o foco do teclado
+.pular {
+  position: absolute;
+  left: -999px;
+
+  &:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+    z-index: 20;
+    background: var(--mat-sys-surface);
+    padding: 0.5rem 1rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .nome {
+    display: none;
+  }
+}
