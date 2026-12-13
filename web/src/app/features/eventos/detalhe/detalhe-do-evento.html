@@ -40,4 +40,8 @@
   } @else if (e.status === 'Rascunho') {
     <p>Publique o evento para liberar o link e o QR code dos convidados.</p>
   }
+
+  @if (aberto()) {
+    <app-envio-de-fotos />
+  }
 }

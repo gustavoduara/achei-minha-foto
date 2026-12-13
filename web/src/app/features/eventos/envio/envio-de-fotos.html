@@ -1,0 +1,74 @@
+<h2>Enviar fotos</h2>
+
+<div class="area" (dragover)="$event.preventDefault()" (drop)="soltar($event)">
+  <input
+    #campo
+    id="fotos"
+    class="campo"
+    type="file"
+    multiple
+    [accept]="tipos"
+    (change)="escolher(campo)"
+  />
+  <button matButton="filled" type="button" (click)="campo.click()">Escolher fotos</button>
+  <p>ou arraste os arquivos para cá. JPEG, PNG ou WebP de até 15 MB.</p>
+</div>
+
+@if (fila.itens().length) {
+  <p role="status">
+    {{ fila.enviadas() }} de {{ fila.itens().length }} enviadas
+    @if (fila.comProblema()) {
+      · {{ fila.comProblema() }} com problema
+    }
+  </p>
+  <div class="acoes">
+    @if (fila.ocupada()) {
+      <button matButton type="button" (click)="fila.cancelarTodas()">Cancelar envio</button>
+    } @else {
+      <button matButton type="button" (click)="fila.limparConcluidas()">Limpar lista</button>
+    }
+    @if (fila.comProblema()) {
+      <button matButton type="button" (click)="fila.tentarFalhasDeNovo()">
+        Tentar as falhas de novo
+      </button>
+    }
+  </div>
+
+  <ul class="lista">
+    @for (item of fila.itens(); track item.id) {
+      <li [attr.data-estado]="item.estado">
+        <span class="nome">{{ item.nome }}</span>
+        <span class="estado">{{ nomeDoEstado[item.estado] }}</span>
+        @if (item.estado === 'na-fila' || item.estado === 'enviando') {
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Cancelar ' + item.nome"
+            (click)="fila.cancelar(item.id)"
+          >
+            Cancelar
+          </button>
+        } @else if (item.estado === 'falhou' || item.estado === 'cancelada') {
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Tentar de novo ' + item.nome"
+            (click)="fila.tentarDeNovo(item.id)"
+          >
+            Tentar de novo
+          </button>
+        }
+        @if (item.estado === 'enviando') {
+          <mat-progress-bar
+            mode="determinate"
+            [value]="item.progresso"
+            [attr.aria-label]="'Envio de ' + item.nome"
+          />
+        }
+        @if (item.mensagem) {
+          <span class="erro mensagem">{{ item.mensagem }}</span>
+        }
+      </li>
+    }
+  </ul>
+}

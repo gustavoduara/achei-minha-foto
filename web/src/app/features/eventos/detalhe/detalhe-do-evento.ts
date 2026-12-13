@@ -1,13 +1,15 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { EventosApi } from '../../../core/api/eventos-api';
 import { Evento } from '../../../core/api/modelos';
 import { mensagemDeErro } from '../../../core/erros/mensagem-de-erro';
 import { Confirmacao } from '../../../shared/confirmacao';
+import { EnvioDeFotos } from '../envio/envio-de-fotos';
+import { FilaDeEnvio } from '../envio/fila-de-envio';
 import { NOME_DO_STATUS } from '../status';
 import { Compartilhar } from './compartilhar';
 
@@ -17,16 +19,19 @@ import { Compartilhar } from './compartilhar';
     Compartilhar,
     CurrencyPipe,
     DatePipe,
+    EnvioDeFotos,
     MatButtonModule,
     MatProgressBarModule,
     RouterLink,
   ],
   templateUrl: './detalhe-do-evento.html',
+  providers: [FilaDeEnvio],
 })
-export class DetalheDoEvento implements OnInit {
+export class DetalheDoEvento implements OnInit, OnDestroy {
   private readonly api = inject(EventosApi);
   private readonly router = inject(Router);
   private readonly confirmacao = inject(Confirmacao);
+  readonly fila = inject(FilaDeEnvio);
 
   readonly id = input.required<string>();
 
@@ -37,7 +42,23 @@ export class DetalheDoEvento implements OnInit {
   protected readonly aberto = computed(() => this.evento()?.status !== 'Encerrado');
 
   ngOnInit(): void {
+    this.fila.usarEvento(this.id());
     this.executar(this.api.obter(this.id()), (evento) => this.evento.set(evento));
+  }
+
+  ngOnDestroy(): void {
+    this.fila.cancelarTodas();
+  }
+
+  /** Trocar de tela interrompe o envio: confirma antes. */
+  podeSair(): Observable<boolean> {
+    return this.fila.ocupada()
+      ? this.confirmacao.perguntar({
+          titulo: 'Sair e interromper o envio?',
+          texto: 'Ainda há fotos sendo enviadas. Se sair agora, elas não chegam ao evento.',
+          confirmar: 'Sair mesmo assim',
+        })
+      : of(true);
   }
 
   protected publicar(): void {

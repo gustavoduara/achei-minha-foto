@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { exigirPainel, somenteVisitante } from './core/sessao/guardas';
+import type { DetalheDoEvento } from './features/eventos/detalhe/detalhe-do-evento';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,8 @@ export const routes: Routes = [
       {
         path: ':id',
         title: 'Evento · Achei Minha Foto',
+        // pergunta antes de interromper um envio; a tela decide, para o diálogo ficar fora do pacote inicial
+        canDeactivate: [(tela: DetalheDoEvento) => tela.podeSair()],
         loadComponent: () =>
           import('./features/eventos/detalhe/detalhe-do-evento').then((m) => m.DetalheDoEvento),
       },
