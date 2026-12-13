@@ -31,6 +31,12 @@ export const routes: Routes = [
           import('./features/eventos/formulario-de-evento').then((m) => m.FormularioDeEvento),
       },
       {
+        path: ':id',
+        title: 'Evento · Achei Minha Foto',
+        loadComponent: () =>
+          import('./features/eventos/detalhe/detalhe-do-evento').then((m) => m.DetalheDoEvento),
+      },
+      {
         path: ':id/editar',
         title: 'Editar evento · Achei Minha Foto',
         loadComponent: () =>
