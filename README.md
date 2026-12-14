@@ -29,6 +29,7 @@ No PowerShell, use `Copy-Item .env.example .env` no primeiro comando.
 
 | Serviço | Endereço |
 |---|---|
+| Painel do fotógrafo | <http://localhost:8088> |
 | API (Swagger) | <http://localhost:5080/swagger> |
 | Serviço de IA (saúde) | <http://localhost:8000/saude/pronta> |
 | PostgreSQL | `localhost:5432` |
@@ -51,7 +52,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [x] Fase 3: serviço de IA ([precisão medida](docs/PRECISAO.md))
 - [x] Fase 4: processamento assíncrono (fila, retentativas, fila de mortas e progresso em tempo real)
 - [x] Fase 5: LGPD e segurança ([política e tratamento de dados](docs/LGPD.md))
-- [ ] Fase 6: front-end do fotógrafo
+- [x] Fase 6: [front-end do fotógrafo](web/README.md)
 - [ ] Fase 7: front-end público
 - [ ] Fase 8: pagamento e entrega
 - [ ] Fase 9: qualidade e observabilidade
@@ -61,6 +62,7 @@ bash infra/scripts/verificar-ambiente.sh
 
 - [Plano por fases](docs/PLANO.md)
 - [API: endpoints, testes e migrations](api/README.md)
+- [Front-end: como rodar e organização](web/README.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [LGPD: dados tratados, direitos e retenção](docs/LGPD.md)
 - [Decisões de arquitetura](docs/adr/README.md)

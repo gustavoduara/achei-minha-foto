@@ -1,0 +1,18 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<mat-toolbar class="barra">
+  <a class="marca" routerLink="/">Achei Minha Foto</a>
+  @if (sessao.podeUsarPainel()) {
+    <nav aria-label="Principal" class="navegacao">
+      <a matButton routerLink="/eventos" routerLinkActive="ativo">Eventos</a>
+      <a matButton routerLink="/vendas" routerLinkActive="ativo">Vendas</a>
+    </nav>
+    <span class="espaco"></span>
+    <span class="nome">{{ sessao.usuario()?.nome }}</span>
+    <button matButton type="button" (click)="sair()">Sair</button>
+  }
+</mat-toolbar>
+
+<main id="conteudo" class="pagina" tabindex="-1">
+  <router-outlet />
+</main>

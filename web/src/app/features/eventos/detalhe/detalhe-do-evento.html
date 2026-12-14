@@ -1,0 +1,48 @@
+<p><a routerLink="/eventos">← Meus eventos</a></p>
+
+@if (ocupado()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+}
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert">{{ mensagem }}</p>
+}
+
+@if (evento(); as e) {
+  <h1>{{ e.nome }}</h1>
+  <p>
+    <strong>{{ nomeDoStatus[e.status] }}</strong> · {{ e.data | date: 'longDate' }}
+    @if (e.local) {
+      · {{ e.local }}
+    }
+    · {{ e.precoPorFoto | currency: 'BRL' }} por foto
+  </p>
+  @if (e.descricao) {
+    <p>{{ e.descricao }}</p>
+  }
+
+  <div class="acoes">
+    @if (e.status === 'Rascunho') {
+      <button matButton="filled" type="button" [disabled]="ocupado()" (click)="publicar()">
+        Publicar
+      </button>
+    }
+    @if (aberto()) {
+      <a matButton="outlined" [routerLink]="['/eventos', e.id, 'editar']">Editar</a>
+      <button matButton type="button" [disabled]="ocupado()" (click)="encerrar()">Encerrar</button>
+    }
+    @if (e.status === 'Rascunho') {
+      <button matButton type="button" [disabled]="ocupado()" (click)="excluir()">Excluir</button>
+    }
+  </div>
+
+  @if (e.status === 'Publicado') {
+    <app-compartilhar [codigo]="e.codigoAcesso" />
+  } @else if (e.status === 'Rascunho') {
+    <p>Publique o evento para liberar o link e o QR code dos convidados.</p>
+  }
+
+  @if (aberto()) {
+    <app-envio-de-fotos />
+  }
+  <app-fotos-do-evento [eventoId]="e.id" />
+}

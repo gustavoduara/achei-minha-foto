@@ -1,3 +1,41 @@
-# Web
+# Front-end (Angular)
 
-Front-end em Angular para fotógrafos e convidados. Começa na fase 6.
+Painel do fotógrafo. As decisões estão no [ADR 18](../docs/adr/0018-front-do-fotografo.md).
+
+## Rodar
+
+Com o ambiente todo (`docker compose up -d --build` na raiz), o painel fica em <http://localhost:8088>.
+
+Para desenvolver com recarga automática, deixe a API de pé e rode:
+
+```bash
+cd web
+npm ci
+npm start          # http://localhost:4200, com proxy para a API em localhost:5080
+```
+
+As miniaturas vêm direto do MinIO. No desenvolvimento com `npm start` não há política de conteúdo;
+no contêiner, a origem permitida é `ARQUIVOS_ORIGEM` (ver `compose.yaml`).
+
+### Conta de teste local
+
+Só para o ambiente da sua máquina: crie em **Criar conta** com `fotografa@exemplo.test` e a senha
+`senha-de-exemplo-123`.
+
+## Conferir
+
+```bash
+npm run lint
+npx prettier --check "src/**/*.{ts,html,scss}"
+npm test -- --watch=false
+npm run build
+```
+
+## Organização
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/app/core` | contratos e chamadas da API, sessão (token, renovação, guards) e tradução de erros |
+| `src/app/features` | telas: conta, eventos (lista, formulário, detalhe, envio, fotos, progresso) e vendas |
+| `src/app/shared` | o que mais de uma tela usa |
+| `nginx` | configuração do contêiner de produção |

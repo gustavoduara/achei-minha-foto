@@ -135,6 +135,20 @@ flowchart LR
   E --> R[Revoga consentimento + auditoria]
 ```
 
+## Front-end do fotógrafo
+
+```mermaid
+flowchart LR
+    N[Navegador] -->|arquivos estáticos| W[nginx]
+    N -->|/api e /hubs| W
+    W -->|repassa| A[API]
+    N -->|miniaturas por URL temporária| M[(MinIO)]
+```
+
+O navegador fala com um só endereço, então não há CORS (ADR 18). O token de acesso fica em memória;
+a conexão em tempo real renova o token antes de reconectar e busca na API o que perdeu enquanto
+esteve fora.
+
 ## Modelo de dados
 
 ```mermaid

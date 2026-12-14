@@ -1,0 +1,36 @@
+.area {
+  border: 2px dashed var(--mat-sys-outline);
+  border-radius: 0.75rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+// o botão visível abre o seletor; o campo nativo fica fora da tela
+.campo {
+  display: none;
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  mat-progress-bar,
+  .mensagem {
+    grid-column: 1 / -1;
+  }
+}
+
+.nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

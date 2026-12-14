@@ -64,3 +64,25 @@ jobs:
         run: ruff check . && ruff format --check .
       - name: testar (inclui o banco com pgvector, em contêiner)
         run: pytest -q -p no:cacheprovider
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: instalar dependências
+        run: npm ci
+      - name: lint e formatação
+        run: npm run lint && npx prettier --check "src/**/*.{ts,html,scss}"
+      - name: testar
+        run: npm test -- --watch=false
+      - name: compilar
+        run: npm run build

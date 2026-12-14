@@ -1,0 +1,52 @@
+<h1>{{ id() ? 'Editar evento' : 'Novo evento' }}</h1>
+
+<form class="formulario" [formGroup]="formulario" (ngSubmit)="salvar()">
+  <mat-form-field>
+    <mat-label>Nome do evento</mat-label>
+    <input matInput formControlName="nome" [maxlength]="limites.nome" />
+    <mat-error>Informe o nome do evento.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Data</mat-label>
+    <input matInput type="date" formControlName="data" />
+    <mat-error>Informe a data.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Preço por foto (R$)</mat-label>
+    <input matInput type="number" inputmode="decimal" step="0.01" formControlName="precoPorFoto" />
+    <mat-error>Informe um preço maior que zero, de até {{ limites.preco }}.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Local (opcional)</mat-label>
+    <input matInput formControlName="local" [maxlength]="limites.local" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Descrição (opcional)</mat-label>
+    <textarea
+      matInput
+      rows="3"
+      formControlName="descricao"
+      [maxlength]="limites.descricao"
+    ></textarea>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Dias de guarda dos rostos</mat-label>
+    <input matInput type="number" inputmode="numeric" formControlName="diasRetencao" />
+    <mat-hint>Depois desse prazo, a partir da data do evento, os rostos são apagados.</mat-hint>
+    <mat-error>Informe de 1 a {{ limites.retencaoMaxima }} dias.</mat-error>
+  </mat-form-field>
+
+  @if (erro(); as mensagem) {
+    <p class="erro" role="alert">{{ mensagem }}</p>
+  }
+
+  <div class="acoes">
+    <button matButton="filled" type="submit" [disabled]="enviando()">Salvar</button>
+    <a matButton [routerLink]="id() ? ['/eventos', id()] : ['/eventos']">Cancelar</a>
+  </div>
+</form>
