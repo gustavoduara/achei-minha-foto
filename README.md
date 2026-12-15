@@ -53,7 +53,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [x] Fase 4: processamento assíncrono (fila, retentativas, fila de mortas e progresso em tempo real)
 - [x] Fase 5: LGPD e segurança ([política e tratamento de dados](docs/LGPD.md))
 - [x] Fase 6: [front-end do fotógrafo](web/README.md)
-- [ ] Fase 7: front-end público
+- [x] Fase 7: front-end público (página do convidado em `/e/{código}`)
 - [ ] Fase 8: pagamento e entrega
 - [ ] Fase 9: qualidade e observabilidade
 - [ ] Fase 10: DevOps, documentação e auditoria

@@ -145,7 +145,8 @@ flowchart LR
     N -->|miniaturas por URL temporária| M[(MinIO)]
 ```
 
-O navegador fala com um só endereço, então não há CORS (ADR 18). O token de acesso fica em memória;
+O convidado usa as rotas `/api/publico`, sem token: o comprovante do consentimento vai no cabeçalho
+(ADR 19). O navegador fala com um só endereço, então não há CORS (ADR 18). O token de acesso fica em memória;
 a conexão em tempo real renova o token antes de reconectar e busca na API o que perdeu enquanto
 esteve fora.
 

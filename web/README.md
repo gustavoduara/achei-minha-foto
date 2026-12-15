@@ -1,6 +1,6 @@
 # Front-end (Angular)
 
-Painel do fotógrafo. As decisões estão no [ADR 18](../docs/adr/0018-front-do-fotografo.md).
+Painel do fotógrafo e página pública do convidado (`/e/{código}`). As decisões estão no [ADR 18](../docs/adr/0018-front-do-fotografo.md) e [ADR 19](../docs/adr/0019-front-publico.md).
 
 ## Rodar
 
@@ -22,6 +22,13 @@ no contêiner, a origem permitida é `ARQUIVOS_ORIGEM` (ver `compose.yaml`).
 Só para o ambiente da sua máquina: crie em **Criar conta** com `fotografa@exemplo.test` e a senha
 `senha-de-exemplo-123`.
 
+### Página do convidado
+
+Publique um evento no painel e abra o link `/e/{código}` (ou o QR code) em uma aba sem login. O
+comprovante do consentimento fica só na aba; fechar a aba e abrir de novo pede o aceite outra vez.
+Para testar no celular, o endereço do MinIO (`Armazenamento__EndpointPublico` e `ARQUIVOS_ORIGEM`)
+precisa apontar para o IP do computador, senão as miniaturas não carregam.
+
 ## Conferir
 
 ```bash
@@ -36,6 +43,6 @@ npm run build
 | Pasta | Conteúdo |
 | --- | --- |
 | `src/app/core` | contratos e chamadas da API, sessão (token, renovação, guards) e tradução de erros |
-| `src/app/features` | telas: conta, eventos (lista, formulário, detalhe, envio, fotos, progresso) e vendas |
+| `src/app/features` | telas: conta, eventos (lista, formulário, detalhe, envio, fotos, progresso), vendas e `publico` (página do convidado) |
 | `src/app/shared` | o que mais de uma tela usa |
 | `nginx` | configuração do contêiner de produção |
