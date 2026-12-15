@@ -205,6 +205,30 @@ public class PagamentoTests(ApiFactory api)
         Assert.Equal(pago.PagoEm!.Value, depois.PagoEm!.Value, TimeSpan.FromMilliseconds(1));
     }
 
+    [Theory]
+    [InlineData("application/json")]
+    [InlineData("application/x-www-form-urlencoded")]
+    [InlineData("text/plain")]
+    public async Task Webhook_confere_a_assinatura_sobre_o_corpo_cru_seja_qual_for_o_tipo_de_conteudo(string tipo)
+    {
+        var corpo = AvisoDePagamento("sim_" + Guid.NewGuid().ToString("N"));
+        var http = api.CreateClient();
+
+        HttpRequestMessage Montar(string assinatura)
+        {
+            var pedido = new HttpRequestMessage(HttpMethod.Post, "/api/webhooks/pagamentos/simulado")
+            {
+                Content = new StringContent(corpo, Encoding.UTF8, tipo),
+            };
+            pedido.Headers.Add("X-Assinatura", assinatura);
+            return pedido;
+        }
+
+        // assinatura certa: o corpo chegou inteiro (senão seria 401); pagamento desconhecido responde 200
+        Assert.Equal(HttpStatusCode.OK, (await http.SendAsync(Montar(Assinar(corpo)))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.SendAsync(Montar(Assinar(corpo + " ")))).StatusCode);
+    }
+
     [Fact]
     public async Task Webhook_de_outro_provedor_e_404()
     {

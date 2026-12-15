@@ -3,6 +3,8 @@ using AcheiMinhaFoto.Application.Pagamentos;
 using AcheiMinhaFoto.Application.Pedidos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AcheiMinhaFoto.Api.Controllers;
 
@@ -20,6 +22,7 @@ public class WebhooksController(ConfirmacaoDePagamentoService confirmacao, IGate
 
     /// <summary>200 quando o aviso foi processado (ou é de algo que não nos diz respeito); 401 se a assinatura não confere.</summary>
     [HttpPost("{provedor}")]
+    [CorpoCru]
     [RequestSizeLimit(TamanhoMaximoDoCorpo)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -37,5 +40,24 @@ public class WebhooksController(ConfirmacaoDePagamentoService confirmacao, IGate
 
         await confirmacao.ProcessarNotificacaoAsync(new NotificacaoRecebida(corpo, cabecalhos, consulta), ct);
         return Ok();
+    }
+}
+
+/// <summary>
+/// A assinatura vale sobre os bytes exatos do corpo. Com um tipo de formulário o MVC leria o corpo antes da
+/// ação, e a conferência veria um corpo vazio; este filtro tira os leitores de formulário e deixa o corpo intacto.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+internal sealed class CorpoCruAttribute : Attribute, IResourceFilter
+{
+    public void OnResourceExecuting(ResourceExecutingContext context)
+    {
+        context.ValueProviderFactories.RemoveType<FormValueProviderFactory>();
+        context.ValueProviderFactories.RemoveType<FormFileValueProviderFactory>();
+        context.ValueProviderFactories.RemoveType<JQueryFormValueProviderFactory>();
+    }
+
+    public void OnResourceExecuted(ResourceExecutedContext context)
+    {
     }
 }
