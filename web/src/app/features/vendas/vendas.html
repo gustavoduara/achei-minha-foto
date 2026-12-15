@@ -1,0 +1,73 @@
+<h1>Vendas</h1>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando as vendas" />
+}
+
+@if (erro(); as mensagem) {
+  <p class="erro" role="alert">{{ mensagem }}</p>
+  <button matButton type="button" (click)="carregar()">Tentar de novo</button>
+}
+
+@if (resumo(); as r) {
+  @if (r.totais.pedidos === 0) {
+    <p>
+      Ainda não há vendas. Os pedidos aparecem aqui assim que o pagamento é confirmado; pedidos
+      aguardando pagamento não entram.
+    </p>
+  } @else {
+    <dl class="totais">
+      <div>
+        <dt>Receita</dt>
+        <dd>{{ r.totais.receita | currency: 'BRL' }}</dd>
+      </div>
+      <div>
+        <dt>Pedidos pagos</dt>
+        <dd>{{ r.totais.pedidos }}</dd>
+      </div>
+      <div>
+        <dt>Fotos vendidas</dt>
+        <dd>{{ r.totais.fotos }}</dd>
+      </div>
+    </dl>
+
+    <h2>Por evento</h2>
+    <ul class="eventos">
+      @for (e of r.porEvento; track e.eventoId) {
+        <li>
+          <strong>{{ e.eventoNome }}</strong>
+          <span>
+            {{ e.fotos }} {{ e.fotos === 1 ? 'foto' : 'fotos' }} · {{ e.pedidos }}
+            {{ e.pedidos === 1 ? 'pedido' : 'pedidos' }} ·
+            {{ e.receita | currency: 'BRL' }}
+          </span>
+        </li>
+      }
+    </ul>
+
+    <h2>Pedidos pagos</h2>
+    <ul class="pedidos">
+      @for (v of r.pedidos.itens; track v.pedidoId) {
+        <li>
+          <span class="quando">{{ v.pagoEm | date: 'short' }}</span>
+          <span class="quem">{{ v.comprador }}</span>
+          <span class="o-que"
+            >{{ v.eventoNome }} · {{ v.fotos }} {{ v.fotos === 1 ? 'foto' : 'fotos' }}</span
+          >
+          <strong class="valor">{{ v.total | currency: 'BRL' }}</strong>
+        </li>
+      }
+    </ul>
+
+    @if (r.pedidos.total > tamanho() || pagina() > 1) {
+      <mat-paginator
+        [length]="r.pedidos.total"
+        [pageSize]="tamanho()"
+        [pageIndex]="pagina() - 1"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="mudarDePagina($event)"
+        aria-label="Páginas de vendas"
+      />
+    }
+  }
+}
