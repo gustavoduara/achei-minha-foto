@@ -14,7 +14,7 @@ namespace AcheiMinhaFoto.Infrastructure.Pagamentos;
 /// Pix pelo Mercado Pago (sandbox ou produção, conforme o token). Ainda não foi exercitado contra o sandbox
 /// real, que depende de credenciais do dono do projeto (ADR 20); os testes usam respostas simuladas.
 /// </summary>
-internal sealed class GatewayMercadoPago(HttpClient http, IOptions<MercadoPagoOptions> opcoes) : IGatewayDePagamento
+public sealed class GatewayMercadoPago(HttpClient http, IOptions<MercadoPagoOptions> opcoes) : IGatewayDePagamento
 {
     public const string NomeDoProvedor = "mercadopago";
 
