@@ -1,10 +1,13 @@
+using System.Net.Http.Headers;
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Application.Pagamentos;
 using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.Infrastructure.Armazenamento;
 using AcheiMinhaFoto.Infrastructure.Ia;
 using AcheiMinhaFoto.Infrastructure.Imagens;
 using AcheiMinhaFoto.Infrastructure.Lgpd;
 using AcheiMinhaFoto.Infrastructure.Mensageria;
+using AcheiMinhaFoto.Infrastructure.Pagamentos;
 using AcheiMinhaFoto.Infrastructure.Persistencia;
 using AcheiMinhaFoto.Infrastructure.Persistencia.Repositorios;
 using AcheiMinhaFoto.Infrastructure.Seguranca;
@@ -75,6 +78,27 @@ public static class DependencyInjection
 
         services.AddOptions<LgpdOptions>().BindConfiguration(LgpdOptions.Secao).ValidateDataAnnotations().ValidateOnStart();
         services.AddHostedService<RetencaoDeBiometriaJob>();
+
+        services.AddOptions<PagamentoOptions>()
+            .BindConfiguration(PagamentoOptions.Secao)
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<PagamentoOptions>, ValidadorDeOpcoesDePagamento>();
+        services.AddOptions<MercadoPagoOptions>().BindConfiguration(MercadoPagoOptions.Secao);
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
+        services.AddScoped<GatewaySimulado>();
+        services.AddScoped<ISimuladorDePagamento, SimuladorDePagamento>();
+        services.AddHttpClient<GatewayMercadoPago>((provider, http) =>
+        {
+            var mp = provider.GetRequiredService<IOptions<MercadoPagoOptions>>().Value;
+            http.BaseAddress = new Uri(mp.UrlBase.TrimEnd('/') + "/");
+            http.Timeout = TimeSpan.FromSeconds(20);
+            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", mp.TokenDeAcesso);
+        });
+        // um só provedor por vez, escolhido na configuração
+        services.AddScoped<IGatewayDePagamento>(provider =>
+            provider.GetRequiredService<IOptions<PagamentoOptions>>().Value.Provedor == ProvedorDePagamento.MercadoPago
+                ? provider.GetRequiredService<GatewayMercadoPago>()
+                : provider.GetRequiredService<GatewaySimulado>());
 
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"])
