@@ -182,6 +182,23 @@ public class LgpdTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Pagina_do_convidado_recebe_o_evento_e_o_termo_sem_dados_do_fotografo()
+    {
+        var cenario = await EventoPublicadoAsync(diasRetencao: 30);
+
+        var resposta = await api.CreateClient().GetAsync($"/api/publico/eventos/{cenario.Evento.CodigoAcesso}");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        var corpo = await resposta.LerAsync<EventoPublicoResponse>();
+        Assert.Equal("Triatlo", corpo.Nome);
+        Assert.Equal(new DateOnly(2026, 12, 5).AddDays(30), corpo.ExcluirRostosEm);
+        Assert.Equal(TermoDePrivacidade.VersaoAtual, corpo.VersaoTermo);
+        var texto = await resposta.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("precoPorFoto", texto, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(cenario.Evento.Id.ToString(), texto);
+    }
+
+    [Fact]
     public async Task Rascunho_codigo_inexistente_e_evento_encerrado_respondem_404_iguais()
     {
         var rascunho = await EventoPublicadoAsync(publicar: false);
@@ -195,6 +212,9 @@ public class LgpdTests(ApiFactory api)
             await convidado.PostAsync("/api/publico/eventos/ZZZZZZZZ/consentimentos", null),
             await convidado.PostAsync($"/api/publico/eventos/{encerrado.Evento.CodigoAcesso}/consentimentos", null),
             await convidado.SendAsync(Busca("ZZZZZZZZ", null)),
+            await convidado.GetAsync($"/api/publico/eventos/{rascunho.Evento.CodigoAcesso}"),
+            await convidado.GetAsync($"/api/publico/eventos/{encerrado.Evento.CodigoAcesso}"),
+            await convidado.GetAsync("/api/publico/eventos/ZZZZZZZZ"),
         };
 
         Assert.All(respostas, r => Assert.Equal(HttpStatusCode.NotFound, r.StatusCode));

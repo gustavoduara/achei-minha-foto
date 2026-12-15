@@ -31,6 +31,7 @@
 | `POST /api/eventos/{id}/fotos/{fotoId}/reprocessar` | Reprocessar uma foto que falhou |
 | `POST /api/eventos/{id}/processamento/reprocessar` | Reprocessar todas as que falharam |
 | Hub `/hubs/progresso` | SignalR: `EntrarNoEvento(id)` e evento `ProgressoAtualizado` |
+| `GET /api/publico/eventos/{codigo}` | Nome, data e local do evento e o texto do termo, para mostrar antes do aceite (sem login) |
 | `POST /api/publico/eventos/{codigo}/consentimentos` | Convidado aceita o termo e recebe o comprovante (sem login) |
 | `POST /api/publico/eventos/{codigo}/busca` | Busca por selfie (campo `selfie`) com o cabeçalho `X-Consentimento` |
 | `POST /api/publico/eventos/{codigo}/exclusao` | Titular pede a exclusão dos próprios rostos (selfie + `X-Consentimento`) |
