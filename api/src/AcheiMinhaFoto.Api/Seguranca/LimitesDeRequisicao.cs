@@ -13,6 +13,9 @@ public class LimitesOptions
     /// <summary>Consentimento, busca e exclusão: a busca é cara (roda o modelo de IA) e a rota é anônima.</summary>
     public int PublicoPorMinuto { get; set; } = 20;
 
+    /// <summary>Consulta do pedido, que a tela repete a cada poucos segundos até o Pix ser pago.</summary>
+    public int PedidosPorMinuto { get; set; } = 120;
+
     /// <summary>Cadastro, login e renovação da sessão: dificulta adivinhar senhas.</summary>
     public int AutenticacaoPorMinuto { get; set; } = 10;
 
@@ -24,6 +27,7 @@ public static class LimitesDeRequisicao
 {
     public const string PoliticaPublica = "publico";
     public const string PoliticaDeAutenticacao = "autenticacao";
+    public const string PoliticaDePedidos = "pedidos";
 
     /// <summary>A selfie tem até 8 MB; o resto é folga para o multipart.</summary>
     public const long TamanhoMaximoDaRequisicaoComSelfie = 9 * 1024 * 1024;
@@ -31,7 +35,7 @@ public static class LimitesDeRequisicao
     public static IServiceCollection AddLimitesDeRequisicao(this IServiceCollection services)
     {
         services.AddOptions<LimitesOptions>().BindConfiguration(LimitesOptions.Secao)
-            .Validate(o => o.PublicoPorMinuto > 0 && o.AutenticacaoPorMinuto > 0 && o.GlobalPorMinuto > 0, "Os limites precisam ser positivos.")
+            .Validate(o => o.PublicoPorMinuto > 0 && o.AutenticacaoPorMinuto > 0 && o.PedidosPorMinuto > 0 && o.GlobalPorMinuto > 0, "Os limites precisam ser positivos.")
             .ValidateOnStart();
 
         services.AddRateLimiter(opcoes =>
@@ -54,6 +58,7 @@ public static class LimitesDeRequisicao
                     : JanelaPorIp("global", contexto, o => o.GlobalPorMinuto));
 
             opcoes.AddPolicy(PoliticaPublica, contexto => JanelaPorIp(PoliticaPublica, contexto, o => o.PublicoPorMinuto));
+            opcoes.AddPolicy(PoliticaDePedidos, contexto => JanelaPorIp(PoliticaDePedidos, contexto, o => o.PedidosPorMinuto));
             opcoes.AddPolicy(PoliticaDeAutenticacao, contexto => JanelaPorIp(PoliticaDeAutenticacao, contexto, o => o.AutenticacaoPorMinuto));
         });
 

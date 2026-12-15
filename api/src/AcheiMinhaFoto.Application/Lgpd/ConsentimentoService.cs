@@ -24,7 +24,7 @@ public class ConsentimentoService(
 
         return new EventoPublicoResponse(
             evento.Nome, evento.Data, evento.Local, TermoDePrivacidade.VersaoAtual, TermoDePrivacidade.Finalidade,
-            evento.ExcluirBiometriaEm);
+            evento.ExcluirBiometriaEm, evento.PrecoPorFoto);
     }
 
     public async Task<ConsentimentoResponse> RegistrarAsync(string codigoAcesso, CancellationToken ct)

@@ -182,7 +182,7 @@ public class LgpdTests(ApiFactory api)
     }
 
     [Fact]
-    public async Task Pagina_do_convidado_recebe_o_evento_e_o_termo_sem_dados_do_fotografo()
+    public async Task Pagina_do_convidado_recebe_o_evento_e_o_termo_e_o_preco_sem_dados_do_fotografo()
     {
         var cenario = await EventoPublicadoAsync(diasRetencao: 30);
 
@@ -194,7 +194,7 @@ public class LgpdTests(ApiFactory api)
         Assert.Equal(new DateOnly(2026, 12, 5).AddDays(30), corpo.ExcluirRostosEm);
         Assert.Equal(TermoDePrivacidade.VersaoAtual, corpo.VersaoTermo);
         var texto = await resposta.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("precoPorFoto", texto, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(9m, corpo.PrecoPorFoto);
         Assert.DoesNotContain(cenario.Evento.Id.ToString(), texto);
     }
 
@@ -478,10 +478,24 @@ public class LgpdTests(ApiFactory api)
     [Fact]
     public void Em_producao_com_segredos_de_verdade_a_api_sobe()
     {
-        using var producao = api.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+        using var producao = api.WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Production");
+            b.UseSetting("Pagamento:PermitirSimuladoEmProducao", "true");
+        });
 
         using var http = producao.CreateClient();
 
         Assert.NotNull(http);
+    }
+
+    [Fact]
+    public void Em_producao_a_api_recusa_o_provedor_de_pagamento_simulado_sem_permissao_explicita()
+    {
+        using var producao = api.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+
+        var erro = Assert.Throws<InvalidOperationException>(() => producao.CreateClient());
+
+        Assert.Contains("simulado", erro.Message, StringComparison.OrdinalIgnoreCase);
     }
 }

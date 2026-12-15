@@ -39,7 +39,7 @@ public class PersistenciaTests(ApiFactory api)
 
         Assert.Equal(9.90m, salvo.Total);
         Assert.Equal(foto.Id, Assert.Single(salvo.Itens).FotoId);
-        Assert.Equal(StatusFoto.Pendente, (await banco.Set<Foto>().SingleAsync(f => f.Id == foto.Id)).Status);
+        Assert.Equal(StatusFoto.Indexada, (await banco.Set<Foto>().SingleAsync(f => f.Id == foto.Id)).Status);
         Assert.True((await banco.Set<ConsentimentoLGPD>().SingleAsync(c => c.Id == consentimento.Id)).EstaAtivo);
     }
 }

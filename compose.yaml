@@ -21,6 +21,12 @@ services:
       RabbitMq__Host: rabbitmq
       RabbitMq__Usuario: ${RABBITMQ_USER}
       RabbitMq__Senha: ${RABBITMQ_PASSWORD}
+      # simulado | MercadoPago (precisa das credenciais abaixo)
+      Pagamento__Provedor: ${PAGAMENTO_PROVEDOR:-Simulado}
+      Pagamento__SegredoDoWebhook: ${PAGAMENTO_SEGREDO_DO_WEBHOOK:?defina no arquivo .env}
+      MercadoPago__TokenDeAcesso: ${MERCADOPAGO_TOKEN:-}
+      MercadoPago__SegredoDoWebhook: ${MERCADOPAGO_SEGREDO_DO_WEBHOOK:-}
+      MercadoPago__UrlDeNotificacao: ${MERCADOPAGO_URL_DE_NOTIFICACAO:-}
     ports:
       - "127.0.0.1:${API_PORT:-5080}:8080"
     depends_on:

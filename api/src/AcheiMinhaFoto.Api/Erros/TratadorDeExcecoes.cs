@@ -25,6 +25,7 @@ internal sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogg
             AcessoNegadoException => Criar(StatusCodes.Status403Forbidden, exception.Message),
             // a IA caiu ou está ocupada: nada a corrigir no pedido, só tentar de novo
             FalhaTemporariaException => Criar(StatusCodes.Status503ServiceUnavailable, "O reconhecimento de rostos está indisponível agora. Tente novamente em instantes."),
+            ServicoIndisponivelException => Criar(StatusCodes.Status503ServiceUnavailable, exception.Message),
             NaoAutorizadoException => Criar(StatusCodes.Status401Unauthorized, exception.Message),
             NaoEncontradoException => Criar(StatusCodes.Status404NotFound, exception.Message),
             ConflitoException => Criar(StatusCodes.Status409Conflict, exception.Message),

@@ -5,8 +5,9 @@ public record ConsentimentoResponse(string Comprovante, string VersaoTermo, stri
 
 /// <summary>O que o convidado vê antes de aceitar: o evento e o termo, sem nada do fotógrafo.</summary>
 /// <param name="ExcluirRostosEm">Dia em que os rostos do evento deixam de ser guardados.</param>
+/// <param name="PrecoPorFoto">Só para exibir: o valor cobrado é sempre o do evento, lido no servidor.</param>
 public record EventoPublicoResponse(
-    string Nome, DateOnly Data, string? Local, string VersaoTermo, string Finalidade, DateOnly ExcluirRostosEm);
+    string Nome, DateOnly Data, string? Local, string VersaoTermo, string Finalidade, DateOnly ExcluirRostosEm, decimal PrecoPorFoto);
 
 public record FotoEncontradaResponse(Guid Id, string UrlMiniatura, string UrlVisualizacao);
 
