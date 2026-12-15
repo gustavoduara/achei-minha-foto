@@ -43,6 +43,6 @@ npm run build
 | Pasta | Conteúdo |
 | --- | --- |
 | `src/app/core` | contratos e chamadas da API, sessão (token, renovação, guards) e tradução de erros |
-| `src/app/features` | telas: conta, eventos (lista, formulário, detalhe, envio, fotos, progresso), vendas e `publico` (página do convidado) |
+| `src/app/features` | telas: conta, eventos (lista, formulário, detalhe, envio, fotos, progresso), vendas e `publico` (página do convidado e página do pedido com Pix e downloads) |
 | `src/app/shared` | o que mais de uma tela usa |
 | `nginx` | configuração do contêiner de produção |

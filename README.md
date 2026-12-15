@@ -54,7 +54,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [x] Fase 5: LGPD e segurança ([política e tratamento de dados](docs/LGPD.md))
 - [x] Fase 6: [front-end do fotógrafo](web/README.md)
 - [x] Fase 7: front-end público (página do convidado em `/e/{código}`)
-- [ ] Fase 8: pagamento e entrega
+- [x] Fase 8: pagamento (Pix) e entrega por link temporário ([decisões](docs/adr/0020-pedido-pagamento-e-entrega.md))
 - [ ] Fase 9: qualidade e observabilidade
 - [ ] Fase 10: DevOps, documentação e auditoria
 

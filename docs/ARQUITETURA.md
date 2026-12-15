@@ -102,6 +102,37 @@ flowchart LR
 
 O hub SignalR `/hubs/progresso` exige login de fotógrafo ou admin. O cliente chama `EntrarNoEvento(eventoId)` (a API confere o dono do evento) e recebe `ProgressoAtualizado` com a foto e o resumo do evento a cada mudança. O token vai em `?access_token=` apenas nesse caminho. O progresso é conveniência: a listagem de fotos mostra sempre o estado verdadeiro.
 
+## Fluxo de pagamento e entrega
+
+O servidor é a única fonte do preço e do status. O aviso do provedor só diz qual pagamento mudou; antes de liberar, a API relê o pagamento no provedor. Decisões e alternativas no [ADR 20](adr/0020-pedido-pagamento-e-entrega.md).
+
+```mermaid
+sequenceDiagram
+  participant C as Convidado
+  participant A as API
+  participant G as Provedor de pagamento
+  participant S as MinIO
+  C->>A: escolhe fotos e e-mail (com o comprovante do consentimento)
+  A->>A: preço vem do evento; grava o pedido
+  A->>G: cria a cobrança Pix
+  A-->>C: token do pedido (uma vez) e Pix copia e cola
+  C->>G: paga no app do banco
+  G->>A: webhook assinado (qual pagamento mudou)
+  A->>A: confere a assinatura
+  A->>G: relê status e valor
+  A->>A: aprovado e valor igual ao total: marca Pago (idempotente)
+  C->>A: consulta o pedido com o token
+  A->>S: gera URLs de 10 min dos originais
+  A-->>C: links de download
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> AguardandoPagamento
+  AguardandoPagamento --> Pago: provedor aprovou e o valor confere
+  AguardandoPagamento --> Cancelado: recusado, ou vencido e não pago
+```
+
 ## Fluxo de busca
 
 A busca é pública, mas só funciona com o consentimento do convidado e é isolada por evento. O `eventoId` que chega à IA sai do banco (pelo código de acesso), nunca do cliente, e as fotos devolvidas são conferidas contra o evento antes de responder. Detalhes no [ADR 17](adr/0017-lgpd-consentimento-e-retencao.md) e em [LGPD.md](LGPD.md).
