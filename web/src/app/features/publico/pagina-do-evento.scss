@@ -1,0 +1,56 @@
+.miolo {
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.detalhes {
+  margin-top: -0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-secondary-container);
+}
+
+.pequeno {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acoes {
+  margin: 1rem 0;
+}
+
+// o botão visível abre a câmera ou o seletor; o campo nativo fica escondido
+.campo {
+  display: none;
+}
+
+.previa {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 1rem 0;
+}
+
+.grade {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    background: var(--mat-sys-surface-container);
+  }
+}

@@ -1,0 +1,176 @@
+@switch (passo()) {
+  @case ('carregando') {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando o evento" />
+  }
+
+  @case ('indisponivel') {
+    <section class="miolo">
+      <h1 #foco tabindex="-1">Evento indisponível</h1>
+      <p>
+        Este link não está aberto para buscas. Confira o link ou o QR code com quem organizou o
+        evento.
+      </p>
+    </section>
+  }
+
+  @default {
+    @if (evento(); as e) {
+      <section class="miolo">
+        <h1 #foco tabindex="-1">{{ e.nome }}</h1>
+        <p class="detalhes">
+          {{ e.data | date: 'longDate' }}
+          @if (e.local) {
+            · {{ e.local }}
+          }
+        </p>
+
+        @if (aviso(); as mensagem) {
+          <p class="aviso" role="status">{{ mensagem }}</p>
+        }
+        @if (ocupado()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Aguarde" />
+        }
+
+        @if (passo() === 'termo') {
+          <h2>Antes de começar</h2>
+          <p>
+            Para achar as suas fotos, comparamos o rosto da sua selfie com os rostos das fotos deste
+            evento. Isso é um tratamento de dado biométrico e só acontece com o seu consentimento.
+          </p>
+          <p>{{ e.finalidade }}</p>
+          <p>
+            Os rostos das fotos deixam de ser guardados em
+            <strong>{{ e.excluirRostosEm | date: 'longDate' }}</strong>
+            . Você pode revogar o consentimento e pedir a exclusão a qualquer momento nesta página.
+          </p>
+          <p class="pequeno">Versão do termo: {{ e.versaoTermo }}</p>
+
+          <mat-checkbox [checked]="aceitou()" (change)="aceitou.set($event.checked)">
+            Li e aceito o termo
+          </mat-checkbox>
+          <div class="acoes">
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="!aceitou() || ocupado()"
+              (click)="aceitarTermo()"
+            >
+              Aceitar e continuar
+            </button>
+          </div>
+        }
+
+        @if (passo() === 'selfie' || passo() === 'resultado') {
+          @if (passo() === 'selfie') {
+            <h2>Envie uma selfie</h2>
+            <p>Com o rosto de frente, sem óculos escuros e bem iluminado.</p>
+          } @else {
+            <h2>
+              @if (resultado()?.total) {
+                {{ resultado()!.total }}
+                {{ resultado()!.total === 1 ? 'foto encontrada' : 'fotos encontradas' }}
+              } @else {
+                Não encontramos fotos suas
+              }
+            </h2>
+          }
+        }
+
+        @if (passo() === 'selfie') {
+          <input
+            #campo
+            class="campo"
+            type="file"
+            accept="image/*"
+            capture="user"
+            (change)="escolherSelfie(campo)"
+          />
+          @if (previa(); as imagem) {
+            <img class="previa" [src]="imagem" alt="Prévia da sua selfie" />
+          }
+          @if (erro(); as mensagem) {
+            <p class="erro" role="alert">{{ mensagem }}</p>
+          }
+          <div class="acoes">
+            <button
+              matButton="outlined"
+              type="button"
+              [disabled]="ocupado()"
+              (click)="campo.click()"
+            >
+              {{ selfie() ? 'Trocar a selfie' : 'Tirar ou escolher selfie' }}
+            </button>
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="!selfie() || ocupado()"
+              (click)="buscar()"
+            >
+              Buscar minhas fotos
+            </button>
+          </div>
+        }
+
+        @if (passo() === 'resultado') {
+          @if (resultado(); as busca) {
+            @if (busca.total === 0) {
+              <p>
+                Tente outra selfie, mais de frente e com boa luz. Se as fotos ainda estiverem sendo
+                enviadas, volte mais tarde.
+              </p>
+            } @else {
+              <p>As fotos aparecem com marca d'água. Toque em uma para ampliar.</p>
+              <ul class="grade">
+                @for (foto of busca.fotos; track foto.id; let i = $index) {
+                  <li>
+                    <a [href]="foto.urlVisualizacao" target="_blank" rel="noopener">
+                      <img
+                        [src]="foto.urlMiniatura"
+                        [alt]="'Foto ' + (i + 1) + ' em que você aparece'"
+                        loading="lazy"
+                      />
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          <div class="acoes">
+            <button matButton="outlined" type="button" (click)="buscarOutraVez()">
+              Buscar com outra selfie
+            </button>
+          </div>
+        }
+
+        @if (passo() === 'selfie' || passo() === 'resultado') {
+          <h2>Seus dados</h2>
+          <p>
+            A selfie não é guardada. Se quiser, revogue o consentimento ou apague os seus rostos
+            deste evento.
+          </p>
+          <div class="acoes">
+            <button matButton type="button" [disabled]="ocupado()" (click)="revogar()">
+              Revogar meu consentimento
+            </button>
+            <button
+              matButton
+              type="button"
+              [disabled]="!selfie() || ocupado()"
+              (click)="apagarMeusRostos()"
+            >
+              Apagar meus rostos deste evento
+            </button>
+          </div>
+          @if (!selfie()) {
+            <p class="pequeno">
+              Para apagar os seus rostos, escolha a sua selfie: é com ela que os encontramos.
+            </p>
+          }
+          @if (passo() === 'resultado' && erro(); as mensagem) {
+            <p class="erro" role="alert">{{ mensagem }}</p>
+          }
+        }
+      </section>
+    }
+  }
+}

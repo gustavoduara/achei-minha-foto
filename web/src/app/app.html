@@ -1,7 +1,11 @@
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <mat-toolbar class="barra">
-  <a class="marca" routerLink="/">Achei Minha Foto</a>
+  @if (sessao.podeUsarPainel()) {
+    <a class="marca" routerLink="/">Achei Minha Foto</a>
+  } @else {
+    <span class="marca">Achei Minha Foto</span>
+  }
   @if (sessao.podeUsarPainel()) {
     <nav aria-label="Principal" class="navegacao">
       <a matButton routerLink="/eventos" routerLinkActive="ativo">Eventos</a>

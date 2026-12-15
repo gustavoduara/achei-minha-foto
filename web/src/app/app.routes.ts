@@ -53,6 +53,12 @@ export const routes: Routes = [
     title: 'Vendas · Achei Minha Foto',
     loadComponent: () => import('./features/vendas/vendas').then((m) => m.Vendas),
   },
+  {
+    path: 'e/:codigo',
+    title: 'Achei Minha Foto',
+    loadComponent: () =>
+      import('./features/publico/pagina-do-evento').then((m) => m.PaginaDoEvento),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'eventos' },
   { path: '**', redirectTo: 'eventos' },
 ];

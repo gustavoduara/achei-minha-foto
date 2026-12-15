@@ -20,8 +20,9 @@ consentimento por evento e devolve um comprovante que só aparece uma vez (ADR 1
   fica exposto. Para revogar depois, a pessoa usa a mesma aba. Quem perde o comprovante aceita de novo
   (novo registro) e pode pedir a exclusão pela selfie, que não depende dele ativo.
 - **Selfie por `<input type="file" capture="user">`:** abre a câmera nativa no celular e o seletor de
-  arquivos no computador, sem pedir permissão de câmera ao navegador. A foto não é guardada: vai no
-  corpo da requisição e a referência é descartada em seguida.
+  arquivos no computador, sem pedir permissão de câmera ao navegador. A foto não é guardada: antes de
+  enviar é reduzida no próprio aparelho (lado maior de 1280 px) e fica só na memória da aba, para que
+  o pedido de exclusão possa usá-la. É descartada ao trocar de selfie, revogar, apagar ou sair.
 - **Sem cache e sem rastreio:** nenhuma biblioteca de métricas, nenhuma fonte ou imagem de terceiros.
 - **Aviso de que a busca compara rostos** antes do aceite, com o texto do termo na íntegra.
 
