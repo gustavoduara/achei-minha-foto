@@ -13,6 +13,9 @@ public interface IFotoRepository
     /// <summary>Só fotos indexadas do evento: ids de outro evento são ignorados, por mais que a IA os devolva.</summary>
     Task<IReadOnlyList<Foto>> ListarIndexadasPorIdsAsync(Guid eventoId, IReadOnlyCollection<Guid> ids, CancellationToken ct);
 
+    /// <summary>Busca por ids sem filtrar por evento; o pedido já pertence a um evento e a ele se limita.</summary>
+    Task<IReadOnlyList<Foto>> ListarPorIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct);
+
     /// <summary>Fotos de um evento em determinado estado, já rastreadas para alteração.</summary>
     Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct);
 
