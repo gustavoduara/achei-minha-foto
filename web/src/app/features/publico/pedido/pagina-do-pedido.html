@@ -1,0 +1,91 @@
+<section class="miolo">
+  @if (carregando()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando o pedido" />
+  } @else if (invalido()) {
+    <h1>Pedido não encontrado</h1>
+    <p>
+      O link está incompleto ou não é de um pedido. Use o link completo, com o que vem depois do
+      <code>#</code>, que você recebeu ao criar o pedido.
+    </p>
+  } @else if (pedido(); as p) {
+    <h1>Seu pedido</h1>
+    <p class="detalhes">
+      {{ p.eventoNome }} · {{ p.itens.length }} {{ p.itens.length === 1 ? 'foto' : 'fotos' }} ·
+      <strong>{{ p.total | currency: 'BRL' }}</strong>
+    </p>
+
+    @if (erro(); as mensagem) {
+      <p class="erro" role="alert">{{ mensagem }}</p>
+    }
+
+    @switch (p.status) {
+      @case ('AguardandoPagamento') {
+        <h2>Pague com Pix</h2>
+        <p>
+          Abra o app do seu banco, escolha Pix e leia o QR code ou use o código copia e cola. A
+          página confirma sozinha quando o pagamento chegar.
+        </p>
+        @if (qr(); as imagem) {
+          <img class="qr" [src]="imagem" alt="QR code do Pix" width="220" height="220" />
+        }
+        @if (p.pixCopiaECola; as pix) {
+          <label class="rotulo" for="pix-copia-e-cola">Pix copia e cola</label>
+          <textarea id="pix-copia-e-cola" class="codigo" readonly rows="4" [value]="pix"></textarea>
+          <div class="acoes">
+            <button matButton="filled" type="button" (click)="copiar()">Copiar código</button>
+            <span role="status">{{ copiado() ? 'Copiado!' : '' }}</span>
+          </div>
+        }
+        <p class="pequeno">O Pix vale até {{ p.expiraEm | date: 'shortTime' }}.</p>
+        <mat-progress-bar mode="indeterminate" aria-label="Aguardando o pagamento" />
+
+        @if (p.simulado) {
+          <div class="simulacao">
+            <p>
+              <strong>Demonstração:</strong> este ambiente usa um provedor de pagamento simulado.
+              Nenhum dinheiro de verdade é cobrado.
+            </p>
+            <button matButton="outlined" type="button" [disabled]="ocupado()" (click)="simular()">
+              Simular pagamento
+            </button>
+          </div>
+        }
+      }
+
+      @case ('Pago') {
+        <h2>Pagamento confirmado</h2>
+        <p class="aviso" role="status">
+          Guarde o endereço desta página: é o único jeito de baixar as fotos de novo. Os links de
+          download vencem em poucos minutos; use "Gerar links novos" quando precisar.
+        </p>
+        <ul class="grade">
+          @for (item of p.itens; track item.fotoId; let i = $index) {
+            <li>
+              <img
+                [src]="item.urlMiniatura"
+                [alt]="'Foto ' + (i + 1) + ' do pedido'"
+                loading="lazy"
+              />
+              @if (item.urlDownload; as link) {
+                <a matButton="outlined" [href]="link" download>Baixar</a>
+              }
+            </li>
+          }
+        </ul>
+        <div class="acoes">
+          <button matButton type="button" [disabled]="ocupado()" (click)="atualizar()">
+            Gerar links novos
+          </button>
+        </div>
+      }
+
+      @case ('Cancelado') {
+        <h2>Pedido cancelado</h2>
+        <p>
+          O pagamento não foi concluído a tempo. Volte ao link do evento, escolha as fotos e gere um
+          novo Pix.
+        </p>
+      }
+    }
+  }
+</section>
