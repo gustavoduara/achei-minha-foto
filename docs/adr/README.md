@@ -18,3 +18,4 @@
 - [16. Fila de indexação: retentativas com espera, DLQ e varredura de recuperação](0016-fila-de-indexacao.md)
 - [17. LGPD: consentimento por evento, busca isolada e exclusão dos rostos](0017-lgpd-consentimento-e-retencao.md)
 - [18. Front do fotógrafo: standalone com signals, sessão e proxy de desenvolvimento](0018-front-do-fotografo.md)
+- [19. Front público: sem conta, comprovante guardado no aparelho e selfie só em memória](0019-front-publico.md)

@@ -25,6 +25,33 @@ public class ConsentimentoServiceTests
     }
 
     [Fact]
+    public async Task Mostra_o_evento_o_termo_e_o_dia_do_fim_da_guarda_sem_registrar_nada()
+    {
+        var f = new LgpdFixture();
+
+        var resposta = await f.Consentimento.ObterEventoAsync($" {f.Evento.CodigoAcesso.ToLowerInvariant()} ", Ct);
+
+        Assert.Equal("Corrida", resposta.Nome);
+        Assert.Equal(TermoDePrivacidade.VersaoAtual, resposta.VersaoTermo);
+        Assert.Equal(TermoDePrivacidade.Finalidade, resposta.Finalidade);
+        Assert.Equal(f.Evento.ExcluirBiometriaEm, resposta.ExcluirRostosEm);
+        Assert.Empty(f.Consentimentos.Todos);
+        Assert.Empty(f.Auditoria.Todos);
+    }
+
+    [Fact]
+    public async Task Dados_do_evento_nao_aparecem_para_rascunho_encerrado_ou_inexistente()
+    {
+        var rascunho = new LgpdFixture(publicado: false);
+        var encerrado = new LgpdFixture();
+        encerrado.Evento.Encerrar();
+
+        await Assert.ThrowsAsync<NaoEncontradoException>(() => rascunho.Consentimento.ObterEventoAsync(rascunho.Evento.CodigoAcesso, Ct));
+        await Assert.ThrowsAsync<NaoEncontradoException>(() => encerrado.Consentimento.ObterEventoAsync(encerrado.Evento.CodigoAcesso, Ct));
+        await Assert.ThrowsAsync<NaoEncontradoException>(() => new LgpdFixture().Consentimento.ObterEventoAsync("XXXXXXXX", Ct));
+    }
+
+    [Fact]
     public async Task Aceita_o_codigo_em_minusculas_e_com_espacos()
     {
         var f = new LgpdFixture();

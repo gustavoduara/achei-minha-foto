@@ -24,6 +24,12 @@ public class PublicoController(
 {
     public const string CabecalhoDoConsentimento = "X-Consentimento";
 
+    /// <summary>Nome, data e local do evento e o texto do termo, para mostrar antes do aceite.</summary>
+    [HttpGet("eventos/{codigoAcesso}")]
+    [ProducesResponseType<EventoPublicoResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<EventoPublicoResponse>> Obter(string codigoAcesso, CancellationToken ct) =>
+        await consentimentos.ObterEventoAsync(codigoAcesso, ct);
+
     /// <summary>Registra o aceite do termo de privacidade do evento e devolve o comprovante.</summary>
     /// <remarks>
     /// O comprovante aparece só nesta resposta e não pode ser recuperado: quem o perde não consegue revogar

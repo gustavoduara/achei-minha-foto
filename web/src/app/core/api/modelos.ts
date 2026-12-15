@@ -85,3 +85,35 @@ export interface ProgressoDoEvento {
   };
   resumo: ResumoDoEvento;
 }
+
+/** O que o convidado vê do evento antes de aceitar o termo. */
+export interface EventoPublico {
+  nome: string;
+  data: string;
+  local: string | null;
+  versaoTermo: string;
+  finalidade: string;
+  excluirRostosEm: string;
+}
+
+export interface Consentimento {
+  comprovante: string;
+  versaoTermo: string;
+  finalidade: string;
+  registradoEm: string;
+}
+
+export interface FotoEncontrada {
+  id: string;
+  urlMiniatura: string;
+  urlVisualizacao: string;
+}
+
+export interface Busca {
+  total: number;
+  fotos: FotoEncontrada[];
+}
+
+export interface Exclusao {
+  rostosRemovidos: number;
+}

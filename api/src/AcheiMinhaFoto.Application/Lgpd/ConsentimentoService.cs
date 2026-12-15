@@ -15,6 +15,18 @@ public class ConsentimentoService(
     ValidadorDeConsentimento validador,
     TimeProvider relogio)
 {
+    /// <summary>Dados para a página do convidado. Segue a mesma regra de 404 do consentimento.</summary>
+    public async Task<EventoPublicoResponse> ObterEventoAsync(string codigoAcesso, CancellationToken ct)
+    {
+        var evento = await eventos.ObterPorCodigoAsync(CodigoAcesso.Normalizar(codigoAcesso), ct);
+        if (evento is not { AceitaBusca: true })
+            throw new NaoEncontradoException("Evento não encontrado.");
+
+        return new EventoPublicoResponse(
+            evento.Nome, evento.Data, evento.Local, TermoDePrivacidade.VersaoAtual, TermoDePrivacidade.Finalidade,
+            evento.ExcluirBiometriaEm);
+    }
+
     public async Task<ConsentimentoResponse> RegistrarAsync(string codigoAcesso, CancellationToken ct)
     {
         var evento = await eventos.ObterPorCodigoAsync(CodigoAcesso.Normalizar(codigoAcesso), ct);

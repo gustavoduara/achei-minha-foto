@@ -27,4 +27,8 @@ curl -sfI "http://127.0.0.1:${porta_web}/" | grep -qi "^content-security-policy:
 status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/api/auth/eu")
 test "$status" = "401" || { echo "o front não repassou /api (respondeu $status)"; exit 1; }
 
+status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/api/publico/eventos/ZZZZZZZZ")
+test "$status" = "404" || { echo "a rota pública do convidado respondeu $status em vez de 404"; exit 1; }
+curl -sf "http://127.0.0.1:${porta_web}/e/ZZZZZZZZ" | grep -q "<app-root" || { echo "a página do convidado não abriu"; exit 1; }
+
 echo "ambiente ok"

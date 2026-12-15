@@ -3,6 +3,11 @@ namespace AcheiMinhaFoto.Application.Lgpd;
 /// <param name="Comprovante">Guarde: é a única prova do consentimento e o que permite revogá-lo.</param>
 public record ConsentimentoResponse(string Comprovante, string VersaoTermo, string Finalidade, DateTimeOffset RegistradoEm);
 
+/// <summary>O que o convidado vê antes de aceitar: o evento e o termo, sem nada do fotógrafo.</summary>
+/// <param name="ExcluirRostosEm">Dia em que os rostos do evento deixam de ser guardados.</param>
+public record EventoPublicoResponse(
+    string Nome, DateOnly Data, string? Local, string VersaoTermo, string Finalidade, DateOnly ExcluirRostosEm);
+
 public record FotoEncontradaResponse(Guid Id, string UrlMiniatura, string UrlVisualizacao);
 
 public record BuscaResponse(int Total, IReadOnlyList<FotoEncontradaResponse> Fotos);
