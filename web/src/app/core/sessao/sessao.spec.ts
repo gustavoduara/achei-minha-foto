@@ -77,6 +77,16 @@ describe('sessão', () => {
     ).toBe(false);
   });
 
+  it('não manda o token do fotógrafo nas rotas do convidado', async () => {
+    await entrar();
+
+    http.get('/api/publico/eventos/ABCD2345').subscribe();
+
+    expect(
+      servidor.expectOne('/api/publico/eventos/ABCD2345').request.headers.has('Authorization'),
+    ).toBe(false);
+  });
+
   it('com 401 renova uma vez e repete os dois pedidos com o token novo', async () => {
     await entrar();
     const primeiro = firstValueFrom(http.get('/api/a'));

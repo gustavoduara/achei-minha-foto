@@ -17,8 +17,12 @@ function comToken(pedido: HttpRequest<unknown>, token: string | null): HttpReque
 }
 
 export const sessaoInterceptor: HttpInterceptorFn = (pedido, proximo) => {
-  // o token nunca sai para outro endereço: só a própria API
-  if (!pedido.url.startsWith('/api/') || SEM_TOKEN.includes(pedido.url)) {
+  // o token nunca sai para outro endereço (só a própria API) e o convidado não usa token
+  if (
+    !pedido.url.startsWith('/api/') ||
+    pedido.url.startsWith('/api/publico/') ||
+    SEM_TOKEN.includes(pedido.url)
+  ) {
     return proximo(pedido);
   }
 
