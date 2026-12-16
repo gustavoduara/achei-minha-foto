@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using AcheiMinhaFoto.Api.Autenticacao;
 using AcheiMinhaFoto.Api.Erros;
 using AcheiMinhaFoto.Api.Inicializacao;
+using AcheiMinhaFoto.Api.Observabilidade;
 using AcheiMinhaFoto.Api.Progresso;
 using AcheiMinhaFoto.Api.Seguranca;
 using AcheiMinhaFoto.Application.Indexacao;
@@ -44,6 +45,8 @@ builder.Services.AddHsts(opcoes => opcoes.MaxAge = TimeSpan.FromDays(365));
 var app = builder.Build();
 
 app.UseProxyConfiavel();
+// antes do log de requisições, para a linha de conclusão já sair com o identificador
+app.UseCorrelacao();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseCabecalhosDeSeguranca();

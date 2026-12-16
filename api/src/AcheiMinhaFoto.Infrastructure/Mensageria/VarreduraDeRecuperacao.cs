@@ -1,3 +1,4 @@
+using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Indexacao;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -31,6 +32,8 @@ public sealed class VarreduraDeRecuperacao(
 
     private async Task VarrerAsync(CancellationToken parada)
     {
+        var correlacao = Correlacao.Definir();
+        using var escopoDeLog = log.BeginScope(new Dictionary<string, object> { [Correlacao.Propriedade] = correlacao });
         try
         {
             await using var escopo = escopos.CreateAsyncScope();

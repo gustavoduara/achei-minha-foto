@@ -56,13 +56,15 @@ public static class DependencyInjection
             .BindConfiguration(IaOptions.Secao)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddTransient<CorrelacaoHandler>();
         services.AddHttpClient<IServicoDeIa, ClienteDeIa>((provider, http) =>
         {
             var opcoes = provider.GetRequiredService<IOptions<IaOptions>>().Value;
             http.BaseAddress = new Uri(opcoes.Url.TrimEnd('/') + "/");
             http.Timeout = TimeSpan.FromSeconds(opcoes.TempoLimiteEmSegundos);
             http.DefaultRequestHeaders.Add("X-Api-Key", opcoes.ChaveApi);
-        });
+        })
+        .AddHttpMessageHandler<CorrelacaoHandler>();
 
         services.AddOptions<RabbitMqOptions>()
             .BindConfiguration(RabbitMqOptions.Secao)

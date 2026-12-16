@@ -28,8 +28,8 @@ public static class CorsSetup
                 return;
             politica.WithOrigins(origens)
                 .WithMethods("GET", "POST", "PUT", "DELETE")
-                .WithHeaders("Authorization", "Content-Type", "X-Consentimento", "X-Pedido", "X-Requested-With", "X-SignalR-User-Agent")
-                .WithExposedHeaders("Retry-After")
+                .WithHeaders("Authorization", "Content-Type", "X-Consentimento", "X-Pedido", "X-Requested-With", "X-Correlation-Id", "X-SignalR-User-Agent")
+                .WithExposedHeaders("Retry-After", "X-Correlation-Id")
                 // o cliente do SignalR negocia a conexão com credenciais; as origens já são explícitas
                 .AllowCredentials()
                 .SetPreflightMaxAge(TimeSpan.FromMinutes(10));

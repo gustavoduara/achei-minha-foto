@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Indexacao;
 
 namespace AcheiMinhaFoto.IntegrationTests;
@@ -16,7 +17,12 @@ public sealed class IaDeTeste : IServicoDeIa
     private readonly ConcurrentDictionary<Guid, byte> _eventosApagados = new();
     private readonly ConcurrentDictionary<Guid, byte> _fotosApagadas = new();
 
+    private readonly ConcurrentDictionary<Guid, ConcurrentQueue<string?>> _correlacoes = new();
+
     public int RostosPorFoto { get; set; } = 2;
+
+    /// <summary>O identificador da operação visto em cada chamada de indexação da foto, na ordem.</summary>
+    public IReadOnlyList<string?> Correlacoes(Guid fotoId) => _correlacoes.TryGetValue(fotoId, out var vistas) ? [.. vistas] : [];
 
     /// <summary>As próximas N chamadas do evento falham de forma temporária; depois volta ao normal.</summary>
     public void FalharTemporariamente(Guid eventoId, int vezes) => _falhasTemporarias[eventoId] = vezes;
@@ -34,6 +40,7 @@ public sealed class IaDeTeste : IServicoDeIa
     public Task<ResultadoDaIndexacao> IndexarAsync(Guid eventoId, Guid fotoId, byte[] imagem, string tipoConteudo, CancellationToken ct)
     {
         _chamadasPorFoto.AddOrUpdate(fotoId, 1, (_, n) => n + 1);
+        _correlacoes.GetOrAdd(fotoId, _ => new ConcurrentQueue<string?>()).Enqueue(Correlacao.Atual);
 
         if (_recusando.GetValueOrDefault(eventoId))
             throw new FalhaPermanenteException("O arquivo não é uma imagem válida.");
