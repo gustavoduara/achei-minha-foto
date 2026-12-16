@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__Postgres: Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       Banco__AplicarMigrations: "true"
       Jwt__Chave: ${JWT_CHAVE:?defina no arquivo .env}
       AdminInicial__Email: ${ADMIN_EMAIL:-}
@@ -54,6 +54,8 @@ services:
     environment:
       # de onde o navegador carrega as miniaturas (entra na política de conteúdo)
       ARQUIVOS_ORIGEM: http://localhost:${MINIO_PORT:-9000}
+      # IP de um proxy na frente do nginx; em desenvolvimento não há nenhum
+      PROXY_EXTERNO: ${PROXY_EXTERNO:-127.0.0.1}
     networks:
       default:
         ipv4_address: 172.31.250.10
@@ -155,6 +157,7 @@ networks:
       config:
         # o front tem IP fixo; os demais recebem endereços da segunda metade, para não colidir
         - subnet: 172.31.250.0/24
+          gateway: 172.31.250.1
           ip_range: 172.31.250.128/25
 
 volumes:
