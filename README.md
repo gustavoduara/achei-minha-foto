@@ -1,16 +1,45 @@
 # Achei Minha Foto
 
-Plataforma em que fotógrafos publicam as fotos de um evento e os convidados encontram as próprias fotos enviando uma selfie.
+Fotógrafos publicam as fotos de um evento; cada convidado encontra as próprias fotos enviando uma selfie e
+compra as que quiser por Pix.
 
 [![ci](https://github.com/gustavoduara/achei-minha-foto/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavoduara/achei-minha-foto/actions/workflows/ci.yml)
 
-> Projeto em construção, desenvolvido em fases. Já existem a infraestrutura local e a API: contas, sessão, eventos envio de fotos com marca d'água, indexação facial em segundo plano e progresso em tempo real.
+Projeto de portfólio, sem operação comercial. O pagamento roda com um provedor simulado e o modelo de
+reconhecimento é liberado só para uso não comercial.
 
-## Stack planejada
+<p align="center">
+  <img src="docs/imagens/fluxo-do-convidado.gif" width="300" alt="Convidado aceita o termo, envia a selfie, acha as fotos e paga" />
+</p>
+
+| Painel do fotógrafo | Vendas |
+|---|---|
+| ![Evento publicado, com QR code e fotos indexadas](docs/imagens/painel-do-evento.jpg) | ![Receita e pedidos pagos](docs/imagens/painel-vendas.jpg) |
+
+| Termo | Fotos encontradas | Pix |
+|---|---|---|
+| ![Termo de consentimento](docs/imagens/convidado-termo.jpg) | ![Fotos com marca d'água](docs/imagens/convidado-resultado.jpg) | ![Cobrança Pix](docs/imagens/convidado-pix.jpg) |
+
+Os retratos das imagens são de astronautas da NASA, em domínio público.
+
+## O que há de interessante no código
+
+- **Indexação assíncrona que não perde foto**: fila com retentativas, fila de mortas, varredura de recuperação
+  e progresso ao vivo por SignalR.
+- **Privacidade no desenho**: consentimento por evento, selfie só em memória, busca isolada por evento e
+  exclusão automática dos rostos.
+- **Pagamento que não confia no aviso**: o webhook só avisa; o status e o valor vêm da consulta ao provedor.
+- **Testes em quatro níveis**: unidade, integração com contêineres reais, IA com pgvector e ponta a ponta no
+  navegador, todos no CI.
+- **22 decisões registradas** em [ADRs](docs/adr/README.md), com o que foi descartado.
+
+A história completa, com os erros encontrados pelo caminho, está no [estudo de caso](docs/CASE_STUDY.md).
+
+## Stack
 
 | Parte | Tecnologias |
 |---|---|
-| API | .NET 10, Clean Architecture, EF Core, SignalR |
+| API | .NET 10, Clean Architecture, EF Core, SignalR, Serilog, OpenTelemetry |
 | Front-end | Angular 22, Angular Material |
 | IA | Python, FastAPI, InsightFace |
 | Dados | PostgreSQL com pgvector, MinIO, RabbitMQ |
@@ -22,10 +51,11 @@ Requisito: Docker com Compose.
 
 ```bash
 cp .env.example .env
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
-No PowerShell, use `Copy-Item .env.example .env` no primeiro comando.
+No PowerShell, use `Copy-Item .env.example .env` no primeiro comando. A primeira subida baixa o modelo de
+reconhecimento (cerca de 290 MB) e demora alguns minutos.
 
 | Serviço | Endereço |
 |---|---|
@@ -36,7 +66,8 @@ No PowerShell, use `Copy-Item .env.example .env` no primeiro comando.
 | MinIO (API / console) | `localhost:9000` / <http://localhost:9001> |
 | RabbitMQ (AMQP / painel) | `localhost:5672` / <http://localhost:15672> |
 
-Usuários e senhas são os definidos no seu `.env`. Para ter um administrador, preencha `ADMIN_EMAIL` e `ADMIN_SENHA` antes de subir. Se você já tinha um `.env`, copie as variáveis novas do `.env.example`. Para apagar também os dados: `docker compose down -v`.
+Usuários e senhas são os definidos no seu `.env`. Para ter um administrador, preencha `ADMIN_EMAIL` e
+`ADMIN_SENHA` antes de subir. Para apagar também os dados: `docker compose down -v`.
 
 Para conferir o ambiente automaticamente (Git Bash, Linux ou macOS):
 
@@ -44,33 +75,22 @@ Para conferir o ambiente automaticamente (Git Bash, Linux ou macOS):
 bash infra/scripts/verificar-ambiente.sh
 ```
 
-## Andamento
-
-- [x] Fase 0: fundação
-- [x] Fase 1: API base
-- [x] Fase 2: upload e armazenamento
-- [x] Fase 3: serviço de IA ([precisão medida](docs/PRECISAO.md))
-- [x] Fase 4: processamento assíncrono (fila, retentativas, fila de mortas e progresso em tempo real)
-- [x] Fase 5: LGPD e segurança ([política e tratamento de dados](docs/LGPD.md))
-- [x] Fase 6: [front-end do fotógrafo](web/README.md)
-- [x] Fase 7: front-end público (página do convidado em `/e/{código}`)
-- [x] Fase 8: pagamento (Pix) e entrega por link temporário ([decisões](docs/adr/0020-pedido-pagamento-e-entrega.md))
-- [x] Fase 9: [qualidade e observabilidade](docs/QUALIDADE.md)
-- [ ] Fase 10: DevOps, documentação e auditoria
-
 ## Documentação
 
-- [Plano por fases](docs/PLANO.md)
-- [API: endpoints, testes e migrations](api/README.md)
-- [Front-end: como rodar e organização](web/README.md)
-- [Arquitetura](docs/ARQUITETURA.md)
+- [Estudo de caso](docs/CASE_STUDY.md)
+- [Arquitetura](docs/ARQUITETURA.md) e [decisões](docs/adr/README.md)
+- [API](api/README.md) e [front-end](web/README.md)
 - [Testes, cobertura e observabilidade](docs/QUALIDADE.md)
-- [LGPD: dados tratados, direitos e retenção](docs/LGPD.md)
-- [Decisões de arquitetura](docs/adr/README.md)
+- [Precisão do reconhecimento](docs/PRECISAO.md)
+- [LGPD](docs/LGPD.md)
+- [Auditoria e checklist](docs/AUDITORIA.md)
+- [Produção](docs/PRODUCAO.md)
+- [Como contribuir](CONTRIBUTING.md)
 
 ## Aviso sobre o modelo de IA
 
-Os modelos prontos do InsightFace são liberados somente para pesquisa não comercial. Este é um projeto de portfólio, sem uso comercial ([ADR 8](docs/adr/0008-modelos-insightface.md)).
+Os modelos prontos do InsightFace são liberados somente para pesquisa não comercial
+([ADR 8](docs/adr/0008-modelos-insightface.md)).
 
 ## Licença
 

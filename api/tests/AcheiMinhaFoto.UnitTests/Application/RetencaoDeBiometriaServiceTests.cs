@@ -36,7 +36,7 @@ public class RetencaoDeBiometriaServiceTests
 
         Assert.Equal(1, await Servico(f).ExecutarAsync(Ct));
 
-        Assert.Equal((f.Evento.Id, (Guid?)null), Assert.Single(f.Ia.Exclusoes));
+        Assert.Equal([(f.Evento.Id, (Guid?)null), (f.Evento.Id, null)], f.Ia.Exclusoes);
         Assert.NotNull(f.Evento.BiometriaExcluidaEm);
         var registro = Assert.Single(f.Auditoria.Todos);
         Assert.Equal(TipoDeAuditoria.BiometriaDoEventoExcluida, registro.Tipo);
@@ -53,7 +53,7 @@ public class RetencaoDeBiometriaServiceTests
         await Servico(f).ExecutarAsync(Ct);
         Assert.Equal(0, await Servico(f).ExecutarAsync(Ct));
 
-        Assert.Single(f.Ia.Exclusoes);
+        Assert.Equal(2, f.Ia.Exclusoes.Count);
         Assert.Single(f.Auditoria.Todos);
     }
 

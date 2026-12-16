@@ -48,6 +48,9 @@
           <mat-checkbox [checked]="aceitou()" (change)="aceitou.set($event.checked)">
             Li e aceito o termo
           </mat-checkbox>
+          @if (erro(); as mensagem) {
+            <p class="erro" role="alert">{{ mensagem }}</p>
+          }
           <div class="acoes">
             <button
               matButton="filled"
@@ -144,6 +147,9 @@
               </ul>
               <div class="acoes">
                 <button matButton type="button" (click)="selecionarTodas()">Marcar todas</button>
+                @if (busca.total > maximoPorPedido) {
+                  <span class="pequeno">Cada pedido leva até {{ maximoPorPedido }} fotos.</span>
+                }
                 @if (selecionadas().size > 0) {
                   <button matButton type="button" (click)="limparSelecao()">Limpar</button>
                 }
@@ -192,8 +198,8 @@
             (input)="email.set($any($event.target).value)"
           />
           <p class="pequeno">
-            Usamos o e-mail só para identificar a compra. Depois de pagar, guarde o link da página
-            do pedido: é por ele que você baixa as fotos.
+            Usamos o e-mail para identificar a compra e gerar a cobrança. Depois de pagar, guarde o
+            link da página do pedido: é por ele que você baixa as fotos.
           </p>
           @if (erro(); as mensagem) {
             <p class="erro" role="alert">{{ mensagem }}</p>

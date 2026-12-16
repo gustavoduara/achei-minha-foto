@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
+from starlette.formparsers import MultiPartParser
 
 from app import migracoes
 from app.config import Configuracoes, obter_configuracoes
@@ -16,6 +17,10 @@ from app.seguranca import exigir_chave
 from app.servico import ServicoDeRostos
 
 log = logging.getLogger("ia")
+
+# o Starlette grava em disco os arquivos acima de 1 MB, e a selfie não pode tocar o disco;
+# a folga cobre o maior arquivo aceito
+MultiPartParser.spool_max_size = 16 * 1024 * 1024
 
 
 def _ler(arquivo: UploadFile, maximo: int) -> bytes:

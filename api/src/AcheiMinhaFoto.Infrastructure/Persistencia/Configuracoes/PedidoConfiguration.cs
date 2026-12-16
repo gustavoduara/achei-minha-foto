@@ -11,6 +11,8 @@ internal sealed class PedidoConfiguration : IEntityTypeConfiguration<Pedido>
     public void Configure(EntityTypeBuilder<Pedido> builder)
     {
         builder.ToTable("pedidos");
+        // xmin do PostgreSQL: quem confirmar e quem cancelar ao mesmo tempo não se sobrescrevem
+        builder.Property<uint>("Versao").IsRowVersion();
         builder.Property(p => p.EmailComprador).HasMaxLength(Usuario.TamanhoMaximoEmail);
         builder.Property(p => p.Total).HasPrecision(12, 2);
         builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(30);

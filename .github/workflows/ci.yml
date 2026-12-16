@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - name: preparar variáveis
         run: cp .env.example .env
       - name: validar o compose
@@ -33,6 +34,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -43,7 +45,14 @@ jobs:
       - name: compilar
         run: dotnet build api --no-restore -c Release
       - name: testar
-        run: dotnet test api --no-build -c Release
+        run: dotnet test api --no-build -c Release --collect:"XPlat Code Coverage" --results-directory cobertura
+      - name: resumir a cobertura
+        run: python3 infra/scripts/resumo-cobertura.py "API" cobertura/*/coverage.cobertura.xml >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-api
+          path: cobertura
+          retention-days: 7
 
   ia:
     runs-on: ubuntu-latest
@@ -53,6 +62,7 @@ jobs:
         working-directory: ai-service
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -63,7 +73,14 @@ jobs:
       - name: lint
         run: ruff check . && ruff format --check .
       - name: testar (inclui o banco com pgvector, em contêiner)
-        run: pytest -q -p no:cacheprovider
+        run: pytest -q -p no:cacheprovider --cov=app --cov-report=xml:cobertura.xml
+      - name: resumir a cobertura
+        run: python ../infra/scripts/resumo-cobertura.py "Serviço de IA" cobertura.xml >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-ia
+          path: ai-service/cobertura.xml
+          retention-days: 7
 
   web:
     runs-on: ubuntu-latest
@@ -83,7 +100,14 @@ jobs:
       - name: lint e formatação
         run: npm run lint && npx prettier --check "src/**/*.{ts,html,scss}"
       - name: testar
-        run: npm test -- --watch=false
+        run: npm test -- --watch=false --coverage --coverage-reporters=cobertura
+      - name: resumir a cobertura
+        run: python3 ../infra/scripts/resumo-cobertura.py "Front-end" coverage/achei-minha-foto-web/cobertura-coverage.xml >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-web
+          path: web/coverage
+          retention-days: 7
       - name: compilar
         run: npm run build
 
@@ -92,6 +116,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - uses: actions/setup-node@v7
         with:
           node-version: 24

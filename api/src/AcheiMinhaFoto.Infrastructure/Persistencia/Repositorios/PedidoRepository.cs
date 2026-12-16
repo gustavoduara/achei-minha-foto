@@ -15,6 +15,13 @@ internal sealed class PedidoRepository(AppDbContext db) : IPedidoRepository
 
     public void Adicionar(Pedido pedido) => db.Add(pedido);
 
+    public async Task<IReadOnlyList<Pedido>> ListarAguardandoVencidosAsync(DateTimeOffset antesDe, int limite, CancellationToken ct) =>
+        await db.Set<Pedido>().Include(p => p.Itens)
+            .Where(p => p.Status == StatusPedido.AguardandoPagamento && p.ExpiraEm < antesDe)
+            .OrderBy(p => p.ExpiraEm)
+            .Take(limite)
+            .ToListAsync(ct);
+
     public async Task<TotaisDeVendas> TotalizarAsync(Guid? fotografoId, CancellationToken ct)
     {
         var pagos = Pagos(fotografoId);

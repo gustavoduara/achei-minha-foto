@@ -1,0 +1,54 @@
+# Exemplo de ajustes para produção, aplicado por cima do compose.yaml:
+#   docker compose -f compose.yaml -f infra/compose.producao.yaml up -d --build --wait
+# Não termina TLS: ponha um proxy com HTTPS na frente do front (WEB_PORT) e dos arquivos (MINIO_PORT).
+# Ver docs/PRODUCAO.md.
+
+x-registro: &registro
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *registro
+    restart: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Armazenamento__EndpointPublico: ${ARQUIVOS_ENDERECO:?endereço público dos arquivos, com https}
+      Pagamento__Provedor: ${PAGAMENTO_PROVEDOR:?MercadoPago ou Simulado}
+      # só para demonstração: aprova Pix de mentira
+      Pagamento__PermitirSimuladoEmProducao: ${PERMITIR_PAGAMENTO_SIMULADO:-false}
+    # só o front fala com a api
+    ports: !reset []
+
+  web:
+    <<: *registro
+    restart: always
+    environment:
+      ARQUIVOS_ORIGEM: ${ARQUIVOS_ENDERECO:?endereço público dos arquivos, com https}
+      # quem o nginx enxerga quando o proxy roda na própria máquina
+      PROXY_EXTERNO: ${PROXY_EXTERNO:-172.31.250.1}
+
+  ia:
+    <<: *registro
+    restart: always
+    ports: !reset []
+
+  postgres:
+    <<: *registro
+    restart: always
+    ports: !reset []
+
+  rabbitmq:
+    <<: *registro
+    restart: always
+    ports: !reset []
+
+  minio:
+    <<: *registro
+    restart: always
+    # o console de administração não fica exposto
+    ports: !override
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"

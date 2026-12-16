@@ -14,9 +14,10 @@
 | Fotos do evento | Pessoas fotografadas | Venda e entrega | MinIO | Definido pelo fotógrafo |
 | Consentimento (versão do termo, finalidade, data, hash do segredo) | Convidado | Provar o aceite | PostgreSQL | Enquanto houver o evento, como prova |
 | Auditoria (tipo, evento, data, quantidade) | Sistema | Provar exclusões e revogações | PostgreSQL | Não é apagada pela aplicação |
+| E-mail do comprador | Quem compra | Identificar o pedido e gerar a cobrança; vai ao provedor de pagamento | PostgreSQL | Sem prazo definido; pedidos cancelados saem só quando a foto é excluída |
 | Conta (nome, e-mail, hash da senha) | Fotógrafo | Acesso ao painel | PostgreSQL | Enquanto a conta existir |
 
-O convidado **não tem conta nem informa nome ou e-mail** para buscar suas fotos. O embedding é dado
+O convidado **não tem conta** e não informa nome nem e-mail para buscar; o e-mail só é pedido na compra. O embedding é dado
 biométrico, portanto dado pessoal sensível (LGPD, art. 5º, II).
 
 ## 2. Como cada princípio foi aplicado
@@ -28,7 +29,7 @@ biométrico, portanto dado pessoal sensível (LGPD, art. 5º, II).
 - **Livre acesso e consentimento:** nenhuma busca ocorre sem o comprovante do consentimento, e ele é
   específico de um evento. A API devolve `403` sem comprovante, com comprovante de outro evento ou
   revogado.
-- **Segurança:** HTTPS (HSTS), cabeçalhos de segurança, limite de requisições, segredos fora do
+- **Segurança:** HTTPS é requisito da implantação ([PRODUCAO.md](PRODUCAO.md)); cabeçalhos de segurança, limite de requisições, segredos fora do
   repositório, URLs temporárias para arquivos, versões públicas sempre com marca d'água e sem metadados.
 - **Prevenção e responsabilização:** a auditoria registra cada consentimento, revogação, exclusão
   pedida pelo titular e exclusão automática, sem guardar dado pessoal.
@@ -42,7 +43,8 @@ biométrico, portanto dado pessoal sensível (LGPD, art. 5º, II).
 | Informação sobre o tratamento | Este documento e o termo exibido antes da selfie |
 
 Quem perde o comprovante não consegue revogar por conta própria; nesse caso o pedido deve ser feito
-ao fotógrafo responsável pelo evento, que pode reduzir o prazo de retenção (mínimo de 1 dia) enquanto o evento não estiver encerrado. Um endpoint para o fotógrafo apagar os rostos na hora fica como melhoria futura.
+ao fotógrafo responsável pelo evento, que pode reduzir o prazo de retenção (mínimo de 1 dia) ou encerrar o evento, o que apaga todos os rostos na
+execução seguinte da retenção.
 
 A comparação de rostos é probabilística. O pedido de exclusão usa o mesmo limiar da busca (padrão
 0,45; ver [PRECISAO.md](PRECISAO.md)), então pode, raramente, apagar o rosto de uma pessoa parecida
@@ -51,7 +53,7 @@ ou deixar passar uma foto em que o titular está de perfil ou com o rosto parcia
 ## 4. Retenção e exclusão automática
 
 Um job na API roda ao subir e a cada hora (`Lgpd:IntervaloDaRetencaoEmMinutos`). Para cada evento
-cuja data mais os dias de retenção já passou, ele:
+encerrado, ou cuja data mais os dias de retenção já passou, ele:
 
 1. pede à IA que apague todos os rostos do evento;
 2. marca o evento (`BiometriaExcluidaEm`), o que fecha a busca e impede novas fotos;
@@ -59,6 +61,8 @@ cuja data mais os dias de retenção já passou, ele:
 
 Se a IA estiver fora do ar nada é marcado e a próxima execução tenta de novo: a exclusão nunca é
 dada como feita sem ter sido. As fotos com marca d'água continuam à venda.
+
+Depois de publicado, o prazo só pode ser antecipado, nunca adiado: vale a data que o convidado aceitou.
 
 ## 5. Papéis (a definir com o responsável jurídico)
 
@@ -74,13 +78,29 @@ dada como feita sem ter sido. As fotos com marca d'água continuam à venda.
   [PRECISAO.md](PRECISAO.md).
 - Menores de idade: a base legal e o consentimento do responsável precisam ser tratados antes de
   eventos escolares ou infantis.
+- **Selfie de outra pessoa:** sem prova de vida, quem tem o código do evento e uma foto de alguém consegue
+  buscar as fotos dessa pessoa ou pedir a exclusão dos rostos dela.
+- **Pessoas que não consentiram:** os rostos de todas as fotos são indexados no envio. A base legal e a
+  declaração do fotógrafo sobre isso ainda não existem no sistema.
+- **Exclusão do titular:** vale para os rostos já indexados. Fotos enviadas depois, ou ainda na fila, podem
+  trazer o rosto de volta.
+- **Direitos ainda sem automação:** excluir conta, apagar o e-mail de uma compra e retirar uma foto já vendida
+  dependem de ação manual.
+- O original entregue ao comprador mantém os metadados do arquivo, inclusive localização, se houver.
 - O comprovante é um segredo do convidado, guardado no aparelho dele.
 
 ## 7. Texto do termo (versão 1.0)
 
-> Para encontrar suas fotos, vamos comparar o seu rosto, na selfie, com os rostos das fotos deste
-> evento. A selfie não é guardada. Os rostos das fotos ficam armazenados até o fim do prazo de retenção
-> do evento e depois são apagados. Você pode revogar o consentimento e pedir a exclusão dos seus
-> dados a qualquer momento.
+O que a página do convidado mostra antes do aceite:
+
+> Para achar as suas fotos, comparamos o rosto da sua selfie com os rostos das fotos deste evento. Isso é um
+> tratamento de dado biométrico e só acontece com o seu consentimento.
+>
+> Comparar o seu rosto, na selfie, com os rostos das fotos deste evento para mostrar as fotos em que você
+> aparece. A selfie não é guardada. Os rostos das fotos ficam armazenados até o fim do prazo de retenção do
+> evento.
+>
+> Os rostos das fotos deixam de ser guardados em *(data)*. Você pode revogar o consentimento e pedir a
+> exclusão a qualquer momento nesta página.
 
 Mudou o texto, muda a versão: cada consentimento guarda a versão que a pessoa viu.

@@ -78,10 +78,12 @@ public class FotoService(
         if (await fotos.EstaEmPedidoAsync(foto.Id, ct))
             throw new ConflitoException("A foto faz parte de um pedido e não pode ser excluída.");
 
-        // o banco vem primeiro: um arquivo órfão é preferível a um registro sem arquivo
+        // o registro sai por último: se os rostos ou os arquivos falharem, o fotógrafo repete a exclusão
+        await ia.ExcluirFotoAsync(foto.EventoId, foto.Id, ct);
+        await armazenamento.ExcluirArquivosAsync(foto, ct);
+        await fotos.RemoverPedidosCanceladosAsync(foto.Id, ct);
         fotos.Remover(foto);
         await unidade.SalvarAsync(ct);
-        await armazenamento.ExcluirArquivosAsync(foto, ct);
         await ExcluirRostosAsync(foto, ct);
     }
 
@@ -137,7 +139,7 @@ public class FotoService(
         }
         catch (Exception erro) when (erro is not OperationCanceledException)
         {
-            // a busca só devolve fotos que existem no banco, e a exclusão por evento limpa o resto
+            // segunda passada, contra uma indexação simultânea; a primeira já apagou o que existia
             log.LogWarning(erro, "Não foi possível apagar os rostos da foto {FotoId} no serviço de IA.", foto.Id);
         }
     }

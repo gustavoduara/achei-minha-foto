@@ -1,6 +1,6 @@
 # Arquitetura
 
-Este documento descreve a arquitetura planejada. Cada parte é construída em uma [fase do plano](PLANO.md); hoje existem a infraestrutura local e a API de contas, eventos e fotos.
+Como as partes se ligam e por onde passam os dados. O [plano](PLANO.md) conta a ordem em que foram construídas.
 
 ## Visão geral
 
@@ -14,7 +14,6 @@ flowchart LR
   API -->|publica e consome| Fila[[RabbitMQ]]
   API -->|HTTP interno| IA[FastAPI + InsightFace]
   IA --> PG
-  IA --> S3
   API <-->|Pix e webhook| Pagamento[Gateway de pagamento]
 ```
 

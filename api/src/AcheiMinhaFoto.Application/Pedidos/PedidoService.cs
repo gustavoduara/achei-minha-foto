@@ -55,7 +55,8 @@ public class PedidoService(
             cobranca = await gateway.CriarCobrancaPixAsync(
                 new NovaCobranca(pedido.Id, pedido.Total, DescricaoDaCobranca(evento), pedido.EmailComprador, pedido.ExpiraEm), ct);
         }
-        catch (Exception erro) when (erro is not OperationCanceledException)
+        // o tempo esgotado do provedor também chega como cancelamento, mas não foi o cliente que desistiu
+        catch (Exception erro) when (!ct.IsCancellationRequested)
         {
             log.LogError(erro, "Não foi possível criar a cobrança do pedido {Pedido}.", pedido.Id);
             pedido.Cancelar();

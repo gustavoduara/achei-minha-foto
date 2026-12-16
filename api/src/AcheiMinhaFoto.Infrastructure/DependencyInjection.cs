@@ -80,6 +80,7 @@ public static class DependencyInjection
 
         services.AddOptions<LgpdOptions>().BindConfiguration(LgpdOptions.Secao).ValidateDataAnnotations().ValidateOnStart();
         services.AddHostedService<RetencaoDeBiometriaJob>();
+        services.AddHostedService<PedidosVencidosJob>();
 
         services.AddOptions<PagamentoOptions>()
             .BindConfiguration(PagamentoOptions.Secao)

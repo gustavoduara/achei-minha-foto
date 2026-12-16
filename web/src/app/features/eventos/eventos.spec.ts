@@ -18,7 +18,7 @@ export const EVENTO: Evento = {
   precoPorFoto: 12.5,
   local: 'Lages',
   descricao: null,
-  diasRetencao: 90,
+  diasRetencao: 30,
   codigoAcesso: 'ABCD2345',
   status: 'Rascunho',
   criadoEm: '2026-11-01T10:00:00Z',
@@ -105,7 +105,7 @@ describe('eventos', () => {
       precoPorFoto: 9.9,
       local: null,
       descricao: null,
-      diasRetencao: 90,
+      diasRetencao: 30,
     });
     pedido.flush({ ...EVENTO, id: 'novo' });
     expect(navegar).toHaveBeenCalledWith(['/eventos', 'novo']);

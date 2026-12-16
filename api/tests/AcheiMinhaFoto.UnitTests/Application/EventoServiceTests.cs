@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Eventos;
 using AcheiMinhaFoto.Domain.Comum;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.UnitTests.Fakes;
 
 namespace AcheiMinhaFoto.UnitTests.Application;
@@ -71,17 +72,17 @@ public class EventoServiceTests
 
         await _servico.ExcluirAsync(evento.Id, _dona, Ct);
 
-        Assert.Equal((evento.Id, (Guid?)null), Assert.Single(_ia.Exclusoes));
+        Assert.Equal([(evento.Id, (Guid?)null), (evento.Id, null)], _ia.Exclusoes);
     }
 
     [Fact]
-    public async Task Ia_fora_do_ar_nao_impede_excluir_o_evento()
+    public async Task Com_a_ia_fora_do_ar_o_evento_fica_para_o_fotografo_tentar_de_novo()
     {
         var evento = await _servico.CriarAsync(Request, _dona, Ct);
         _ia.FalharAoExcluir = true;
 
-        await _servico.ExcluirAsync(evento.Id, _dona, Ct);
+        await Assert.ThrowsAsync<FalhaTemporariaException>(() => _servico.ExcluirAsync(evento.Id, _dona, Ct));
 
-        Assert.Empty((await _servico.ListarAsync(1, 20, _dona, Ct)).Itens);
+        Assert.Single((await _servico.ListarAsync(1, 20, _dona, Ct)).Itens);
     }
 }

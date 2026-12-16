@@ -35,6 +35,8 @@ public class RetencaoDeBiometriaService(
                 auditoria.Adicionar(RegistroDeAuditoria.Registrar(TipoDeAuditoria.BiometriaDoEventoExcluida, evento.Id, null, removidos, agora));
                 // um evento por vez: se o próximo falhar, este já está registrado
                 await unidade.SalvarAsync(ct);
+                // uma indexação em andamento pode ter gravado entre a exclusão e a marcação acima
+                await ia.ExcluirEventoAsync(evento.Id, ct);
                 apagados++;
                 log.LogInformation("Rostos do evento {EventoId} apagados ao fim da retenção: {Quantidade}.", evento.Id, removidos);
             }

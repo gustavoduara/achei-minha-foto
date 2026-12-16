@@ -7,6 +7,9 @@ docker compose up -d --build --wait postgres minio rabbitmq api ia web
 
 extensao=$(docker compose exec -T postgres sh -c \
   'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select 1 from pg_extension where extname = '\''vector'\''"')
+for servico in api ia web; do
+  test "$(docker compose exec -T "$servico" id -u)" != "0" || { echo "o contêiner $servico roda como root"; exit 1; }
+done
 test "$extensao" = "1" || { echo "extensão vector ausente"; exit 1; }
 
 porta=$(docker compose port minio 9000 | cut -d: -f2)
@@ -21,7 +24,7 @@ status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:${port
 test "$status" = "401" || { echo "o serviço de ia respondeu $status sem chave, esperava 401"; exit 1; }
 curl -sf -o /dev/null "http://127.0.0.1:${porta_ia}/saude/pronta" || { echo "o serviço de ia não ficou pronto"; exit 1; }
 
-porta_web=$(docker compose port web 80 | cut -d: -f2)
+porta_web=$(docker compose port web 8080 | cut -d: -f2)
 curl -sf "http://127.0.0.1:${porta_web}/eventos" | grep -q "<app-root" || { echo "o front não respondeu"; exit 1; }
 curl -sfI "http://127.0.0.1:${porta_web}/" | grep -qi "^content-security-policy:" || { echo "o front está sem política de conteúdo"; exit 1; }
 status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/api/auth/eu")

@@ -15,6 +15,10 @@ internal sealed class PedidosEmMemoria : IPedidoRepository
 
     public void Adicionar(Pedido pedido) => Todos.Add(pedido);
 
+    public Task<IReadOnlyList<Pedido>> ListarAguardandoVencidosAsync(DateTimeOffset antesDe, int limite, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Pedido>>(
+            [.. Todos.Where(p => p.Status == StatusPedido.AguardandoPagamento && p.ExpiraEm < antesDe).Take(limite)]);
+
     public Task<TotaisDeVendas> TotalizarAsync(Guid? fotografoId, CancellationToken ct) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<VendasDoEvento>> TotalizarPorEventoAsync(Guid? fotografoId, CancellationToken ct) =>

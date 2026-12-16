@@ -46,6 +46,28 @@ public class EventoTests
     }
 
     [Fact]
+    public void Encerrado_tem_os_rostos_apagados_sem_esperar_o_prazo()
+    {
+        var evento = Novo();
+        evento.Encerrar();
+
+        Assert.True(evento.BiometriaVenceu(Dados.Data));
+    }
+
+    [Fact]
+    public void Publicado_so_aceita_antecipar_a_exclusao_dos_rostos()
+    {
+        var evento = Novo();
+        evento.Publicar();
+
+        Assert.Throws<RegraDeNegocioException>(() => evento.Atualizar(Dados with { DiasRetencao = 31 }));
+        Assert.Throws<RegraDeNegocioException>(() => evento.Atualizar(Dados with { Data = Dados.Data.AddDays(1) }));
+        evento.Atualizar(Dados with { DiasRetencao = 7 });
+
+        Assert.Equal(Dados.Data.AddDays(7), evento.ExcluirBiometriaEm);
+    }
+
+    [Fact]
     public void Marcar_a_biometria_excluida_duas_vezes_mantem_a_primeira_data()
     {
         var evento = Novo();

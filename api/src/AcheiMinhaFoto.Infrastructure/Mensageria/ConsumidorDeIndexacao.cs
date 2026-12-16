@@ -52,7 +52,12 @@ public sealed class ConsumidorDeIndexacao(
     private async Task ConsumirAsync(CancellationToken parada)
     {
         var ligacao = await conexao.ObterAsync(parada);
-        await using var canal = await ligacao.CreateChannelAsync(cancellationToken: parada);
+        // sem isto o cliente entrega uma mensagem por vez, mesmo com o prefetch maior
+        var opcoesDoCanal = new CreateChannelOptions(
+            publisherConfirmationsEnabled: false,
+            publisherConfirmationTrackingEnabled: false,
+            consumerDispatchConcurrency: (ushort)opcoes.Value.Concorrencia);
+        await using var canal = await ligacao.CreateChannelAsync(opcoesDoCanal, parada);
         await TopologiaDeIndexacao.DeclararAsync(canal, _politica, parada);
         await canal.BasicQosAsync(0, (ushort)opcoes.Value.Concorrencia, global: false, parada);
 

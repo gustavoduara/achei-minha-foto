@@ -10,11 +10,15 @@ internal sealed class IaFalsa : IServicoDeIa
     public List<(Guid Evento, Guid? Foto)> Exclusoes { get; } = [];
     public bool FalharAoExcluir { get; set; }
 
+    /// <summary>Simula o que acontece no banco enquanto a IA ainda está processando.</summary>
+    public Action? DuranteAIndexacao { get; set; }
+
     public Task<ResultadoDaIndexacao> IndexarAsync(Guid eventoId, Guid fotoId, byte[] imagem, string tipoConteudo, CancellationToken ct)
     {
         if (Falhas.TryDequeue(out var falha))
             throw falha;
         Indexadas.Add((eventoId, fotoId, imagem.Length));
+        DuranteAIndexacao?.Invoke();
         return Task.FromResult(new ResultadoDaIndexacao(RostosPorFoto, RostosPorFoto));
     }
 

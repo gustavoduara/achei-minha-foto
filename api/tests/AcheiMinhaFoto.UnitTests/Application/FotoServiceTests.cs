@@ -4,6 +4,7 @@ using AcheiMinhaFoto.Application.Eventos;
 using AcheiMinhaFoto.Application.Fotos;
 using AcheiMinhaFoto.Domain.Comum;
 using AcheiMinhaFoto.Domain.Eventos;
+using AcheiMinhaFoto.Application.Indexacao;
 using AcheiMinhaFoto.UnitTests.Fakes;
 
 namespace AcheiMinhaFoto.UnitTests.Application;
@@ -134,18 +135,19 @@ public class FotoServiceTests
 
         await _servico.ExcluirAsync(_evento.Id, foto.Id, _dona, Ct);
 
-        Assert.Equal((_evento.Id, (Guid?)foto.Id), Assert.Single(_ia.Exclusoes));
+        // duas passadas: a segunda cobre uma indexação simultânea
+        Assert.Equal([(_evento.Id, (Guid?)foto.Id), (_evento.Id, foto.Id)], _ia.Exclusoes);
     }
 
     [Fact]
-    public async Task Ia_fora_do_ar_nao_impede_excluir_a_foto()
+    public async Task Com_a_ia_fora_do_ar_a_foto_fica_para_o_fotografo_tentar_de_novo()
     {
         var foto = (await _servico.EnviarAsync(_evento.Id, [Arquivo()], _dona, Ct)).Aceitas.Single();
         _ia.FalharAoExcluir = true;
 
-        await _servico.ExcluirAsync(_evento.Id, foto.Id, _dona, Ct);
+        await Assert.ThrowsAsync<FalhaTemporariaException>(() => _servico.ExcluirAsync(_evento.Id, foto.Id, _dona, Ct));
 
-        Assert.Empty(_fotos.Todas);
-        Assert.Empty(_armazenamento.Arquivos);
+        Assert.Single(_fotos.Todas);
+        Assert.NotEmpty(_armazenamento.Arquivos);
     }
 }

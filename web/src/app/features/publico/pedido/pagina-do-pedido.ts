@@ -15,7 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute } from '@angular/router';
 import { toDataURL } from 'qrcode';
-import { EMPTY, Observable, catchError, filter, switchMap, timer } from 'rxjs';
+import { EMPTY, Observable, catchError, exhaustMap, filter, timer } from 'rxjs';
 import { Pedido } from '../../../core/api/modelos';
 import { PublicoApi } from '../../../core/api/publico-api';
 import { mensagemDeErro } from '../../../core/erros/mensagem-de-erro';
@@ -86,7 +86,8 @@ export class PaginaDoPedido implements OnInit {
     timer(this.intervalo, this.intervalo)
       .pipe(
         filter(() => this.pedido()?.status === 'AguardandoPagamento'),
-        switchMap((n) =>
+        // uma consulta lenta termina antes de a próxima começar
+        exhaustMap((n) =>
           (n % CONSULTAS_ATE_CONFERIR === CONSULTAS_ATE_CONFERIR - 1
             ? this.api.conferirPedido(this.id(), token)
             : this.api.pedido(this.id(), token)

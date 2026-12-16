@@ -11,11 +11,11 @@ import { mensagemDeErro } from '../../core/erros/mensagem-de-erro';
 /** Os mesmos limites da API. */
 export const LIMITES_DO_EVENTO = {
   nome: 150,
-  local: 200,
-  descricao: 2000,
+  local: 150,
+  descricao: 1000,
   preco: 10_000,
-  retencaoPadrao: 90,
-  retencaoMaxima: 365,
+  retencaoPadrao: 30,
+  retencaoMaxima: 180,
 } as const;
 
 @Component({

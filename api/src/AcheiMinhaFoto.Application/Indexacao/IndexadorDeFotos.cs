@@ -35,12 +35,33 @@ public class IndexadorDeFotos(
             return ResultadoDoProcessamento.Ignorada;
         }
 
+        // reprocessar devolve a foto a "pendente"; mensagem para uma foto que falhou é cópia antiga
+        if (foto.Status == StatusFoto.Falhou)
+            return ResultadoDoProcessamento.Ignorada;
+
         foto.IniciarProcessamento(relogio.GetUtcNow());
         await unidade.SalvarAsync(ct);
         await NotificarAsync(foto, ct);
 
+        // a retenção pode ter apagado os rostos do evento enquanto a foto esperava na fila
+        if (!await fotos.PodeTerRostosAsync(foto.Id, ct))
+        {
+            foto.RegistrarFalha("Os dados biométricos deste evento já foram apagados.", relogio.GetUtcNow());
+            await unidade.SalvarAsync(ct);
+            await NotificarAsync(foto, ct);
+            return ResultadoDoProcessamento.Ignorada;
+        }
+
         var original = await LerOriginalAsync(foto, ct);
         var resultado = await ia.IndexarAsync(foto.EventoId, foto.Id, original, foto.TipoConteudo, ct);
+
+        // a foto ou a biometria do evento podem ter sido apagadas durante a chamada: os rostos não podem ficar
+        if (!await fotos.PodeTerRostosAsync(foto.Id, ct))
+        {
+            await ia.ExcluirFotoAsync(foto.EventoId, foto.Id, ct);
+            log.LogInformation("Foto {FotoId}: rostos descartados, a foto ou a biometria do evento foi apagada.", foto.Id);
+            return ResultadoDoProcessamento.Ignorada;
+        }
 
         foto.ConcluirIndexacao(resultado.RostosIndexados, relogio.GetUtcNow());
         await unidade.SalvarAsync(ct);

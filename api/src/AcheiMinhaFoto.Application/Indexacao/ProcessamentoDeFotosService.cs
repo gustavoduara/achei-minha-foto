@@ -28,7 +28,8 @@ public class ProcessamentoDeFotosService(
     public async Task<ReprocessamentoResponse> ReprocessarFotoAsync(
         Guid eventoId, Guid fotoId, Solicitante quem, CancellationToken ct)
     {
-        await eventos.ObterDoSolicitanteAsync(eventoId, quem, ct);
+        var evento = await eventos.ObterDoSolicitanteAsync(eventoId, quem, ct);
+        evento.GarantirQueAindaGuardaBiometria();
         var foto = await fotos.ObterAsync(eventoId, fotoId, ct)
             ?? throw new NaoEncontradoException("Foto não encontrada.");
 
@@ -40,7 +41,8 @@ public class ProcessamentoDeFotosService(
 
     public async Task<ReprocessamentoResponse> ReprocessarFalhasAsync(Guid eventoId, Solicitante quem, CancellationToken ct)
     {
-        await eventos.ObterDoSolicitanteAsync(eventoId, quem, ct);
+        var evento = await eventos.ObterDoSolicitanteAsync(eventoId, quem, ct);
+        evento.GarantirQueAindaGuardaBiometria();
         var falhas = await fotos.ListarPorStatusAsync(eventoId, StatusFoto.Falhou, ct);
         if (falhas.Count == 0)
             return new ReprocessamentoResponse(0);

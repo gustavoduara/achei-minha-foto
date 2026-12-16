@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<RetencaoDeBiometriaService>();
         services.AddScoped<ConfirmacaoDePagamentoService>();
         services.AddScoped<PedidoService>();
+        services.AddScoped<PedidosVencidosService>();
         services.AddScoped<VendasService>();
 
         return services;

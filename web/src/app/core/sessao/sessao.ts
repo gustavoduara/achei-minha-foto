@@ -115,7 +115,10 @@ export class Sessao {
       const tokens = await firstValueFrom(
         this.http.post<Tokens>('/api/auth/refresh', { refreshToken }),
       );
-      this.abrir(tokens);
+      // se a pessoa saiu enquanto a renovação voltava, não reabre a sessão
+      if (this.armazenamento.ler() === refreshToken) {
+        this.abrir(tokens);
+      }
       return tokens;
     } catch (erro) {
       // só uma recusa de verdade encerra; queda de rede não pode deslogar ninguém
