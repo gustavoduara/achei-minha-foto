@@ -11,4 +11,8 @@ FROM nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b56
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/cabecalhos.conf.template /etc/nginx/templates/cabecalhos.inc.template
 COPY --from=build /w/dist/achei-minha-foto-web/browser /usr/share/nginx/html
-EXPOSE 80
+# sem root: o pid vai para /tmp, as pastas que o nginx grava passam a ser dele e a porta é alta
+RUN sed -i 's#^pid .*#pid /tmp/nginx.pid;#; /^user /d' /etc/nginx/nginx.conf \
+ && chown -R nginx:nginx /etc/nginx/conf.d /var/cache/nginx
+USER nginx
+EXPOSE 8080
