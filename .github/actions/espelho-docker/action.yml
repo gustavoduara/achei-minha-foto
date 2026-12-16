@@ -1,0 +1,14 @@
+name: espelho do docker hub
+description: Faz o Docker baixar as imagens do Docker Hub pelo espelho do Google, que não limita os runners.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # as imagens são fixadas por digest, então o espelho entrega exatamente o mesmo conteúdo
+      run: |
+        config=/etc/docker/daemon.json
+        sudo test -s "$config" || echo '{}' | sudo tee "$config" > /dev/null
+        sudo jq '."registry-mirrors" = ["https://mirror.gcr.io"]' "$config" | sudo tee "$config.novo" > /dev/null
+        sudo mv "$config.novo" "$config"
+        sudo systemctl restart docker
+        docker info --format '{{.RegistryConfig.Mirrors}}'

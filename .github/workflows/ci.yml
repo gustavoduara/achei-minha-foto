@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - name: preparar variáveis
         run: cp .env.example .env
       - name: validar o compose
@@ -33,6 +34,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -60,6 +62,7 @@ jobs:
         working-directory: ai-service
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -113,6 +116,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/espelho-docker
       - uses: actions/setup-node@v7
         with:
           node-version: 24
