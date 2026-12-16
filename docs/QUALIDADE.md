@@ -37,7 +37,7 @@ cd ai-service && pytest --cov=app --cov-report=term-missing
 cd web && npm run test:cobertura
 ```
 
-Medição do fim da Fase 9, em linhas: API 95%, serviço de IA 98%, front-end 92%. Na API o número exclui as
+Medição do fim da Fase 10, em linhas: API 96%, serviço de IA 98%, front-end 92%. Na API o número exclui as
 migrations; a medição não é um critério que bloqueia o PR.
 
 No GitHub Actions, os jobs `api`, `ia` e `web` medem a cobertura em todo PR: o total aparece no resumo da

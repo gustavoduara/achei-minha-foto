@@ -31,7 +31,7 @@ Os retratos das imagens são de astronautas da NASA, em domínio público.
 - **Pagamento que não confia no aviso**: o webhook só avisa; o status e o valor vêm da consulta ao provedor.
 - **Testes em quatro níveis**: unidade, integração com contêineres reais, IA com pgvector e ponta a ponta no
   navegador, todos no CI.
-- **21 decisões registradas** em [ADRs](docs/adr/README.md), com o que foi descartado.
+- **22 decisões registradas** em [ADRs](docs/adr/README.md), com o que foi descartado.
 
 A história completa, com os erros encontrados pelo caminho, está no [estudo de caso](docs/CASE_STUDY.md).
 

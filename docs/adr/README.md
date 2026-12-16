@@ -21,3 +21,4 @@
 - [19. Front público: sem conta, comprovante guardado no aparelho e selfie só em memória](0019-front-publico.md)
 - [20. Pedido sem conta, confirmação pelo provedor e entrega por link expirável](0020-pedido-pagamento-e-entrega.md)
 - [21. Correlation id próprio, logs em JSON e OpenTelemetry opcional](0021-observabilidade.md)
+- [22. Exclusão, retenção e pedidos após a auditoria](0022-ajustes-da-auditoria.md)
