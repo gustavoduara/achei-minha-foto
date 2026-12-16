@@ -97,6 +97,8 @@ Os testes de integração criam um PostgreSQL, um MinIO e um RabbitMQ descartáv
 dotnet test api
 ```
 
+Correlation id, health checks, telemetria e cobertura: [docs/QUALIDADE.md](../docs/QUALIDADE.md).
+
 ## Rodar fora do Docker
 
 Requer o SDK do .NET 10. Suba o banco e o MinIO e informe as configurações pelos segredos de usuário do .NET:
