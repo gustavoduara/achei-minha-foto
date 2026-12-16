@@ -42,7 +42,8 @@ biométrico, portanto dado pessoal sensível (LGPD, art. 5º, II).
 | Informação sobre o tratamento | Este documento e o termo exibido antes da selfie |
 
 Quem perde o comprovante não consegue revogar por conta própria; nesse caso o pedido deve ser feito
-ao fotógrafo responsável pelo evento, que pode reduzir o prazo de retenção (mínimo de 1 dia) enquanto o evento não estiver encerrado. Um endpoint para o fotógrafo apagar os rostos na hora fica como melhoria futura.
+ao fotógrafo responsável pelo evento, que pode reduzir o prazo de retenção (mínimo de 1 dia) ou encerrar o evento, o que apaga todos os rostos na
+execução seguinte da retenção.
 
 A comparação de rostos é probabilística. O pedido de exclusão usa o mesmo limiar da busca (padrão
 0,45; ver [PRECISAO.md](PRECISAO.md)), então pode, raramente, apagar o rosto de uma pessoa parecida
@@ -51,7 +52,7 @@ ou deixar passar uma foto em que o titular está de perfil ou com o rosto parcia
 ## 4. Retenção e exclusão automática
 
 Um job na API roda ao subir e a cada hora (`Lgpd:IntervaloDaRetencaoEmMinutos`). Para cada evento
-cuja data mais os dias de retenção já passou, ele:
+encerrado, ou cuja data mais os dias de retenção já passou, ele:
 
 1. pede à IA que apague todos os rostos do evento;
 2. marca o evento (`BiometriaExcluidaEm`), o que fecha a busca e impede novas fotos;
@@ -59,6 +60,8 @@ cuja data mais os dias de retenção já passou, ele:
 
 Se a IA estiver fora do ar nada é marcado e a próxima execução tenta de novo: a exclusão nunca é
 dada como feita sem ter sido. As fotos com marca d'água continuam à venda.
+
+Depois de publicado, o prazo só pode ser antecipado, nunca adiado: vale a data que o convidado aceitou.
 
 ## 5. Papéis (a definir com o responsável jurídico)
 

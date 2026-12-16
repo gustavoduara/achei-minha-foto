@@ -48,6 +48,9 @@ public class Evento : Entidade
     public void Atualizar(DadosEvento dados)
     {
         GarantirNaoEncerrado();
+        // quem já consentiu aceitou uma data de exclusão: depois de publicado ela só pode ser antecipada
+        if (Status == StatusEvento.Publicado && dados.Data.AddDays(dados.DiasRetencao) > ExcluirBiometriaEm)
+            throw new RegraDeNegocioException("Depois de publicado, o prazo de guarda dos rostos não pode ser adiado.");
         Aplicar(dados);
     }
 
@@ -59,7 +62,9 @@ public class Evento : Entidade
 
     public void Encerrar() => Status = StatusEvento.Encerrado;
 
-    public bool BiometriaVenceu(DateOnly hoje) => BiometriaExcluidaEm is null && ExcluirBiometriaEm <= hoje;
+    /// <summary>Encerrado não aceita mais busca, então os rostos já não têm uso e saem antes do prazo.</summary>
+    public bool BiometriaVenceu(DateOnly hoje) =>
+        BiometriaExcluidaEm is null && (Status == StatusEvento.Encerrado || ExcluirBiometriaEm <= hoje);
 
     public void MarcarBiometriaExcluida(DateTimeOffset agora) => BiometriaExcluidaEm ??= agora;
 

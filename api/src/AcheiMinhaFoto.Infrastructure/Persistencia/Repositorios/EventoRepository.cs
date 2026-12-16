@@ -14,7 +14,8 @@ internal sealed class EventoRepository(AppDbContext db) : IEventoRepository
 
     public async Task<IReadOnlyList<Evento>> ListarComBiometriaVencidaAsync(DateOnly hoje, int limite, CancellationToken ct) =>
         await db.Set<Evento>()
-            .Where(e => e.BiometriaExcluidaEm == null && e.Data.AddDays(e.DiasRetencao) <= hoje)
+            .Where(e => e.BiometriaExcluidaEm == null
+                     && (e.Status == StatusEvento.Encerrado || e.Data.AddDays(e.DiasRetencao) <= hoje))
             .OrderBy(e => e.Data)
             .Take(limite)
             .ToListAsync(ct);

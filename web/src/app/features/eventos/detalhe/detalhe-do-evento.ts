@@ -72,7 +72,7 @@ export class DetalheDoEvento implements OnInit, OnDestroy {
       .perguntar({
         titulo: 'Encerrar o evento?',
         texto:
-          'Os convidados deixam de buscar fotos e não será possível enviar nem editar. Não dá para desfazer.',
+          'Os convidados deixam de buscar fotos, os rostos guardados são apagados e não será possível enviar nem editar. Não dá para desfazer.',
         confirmar: 'Encerrar',
       })
       .subscribe((sim) => {
