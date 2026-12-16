@@ -68,22 +68,22 @@ public class EventoService(
     {
         var evento = await eventos.ObterDoSolicitanteAsync(id, quem, ct);
         evento.GarantirQuePodeSerExcluido();
+        // o evento sai do banco por último: se os rostos ou os arquivos falharem, o fotógrafo repete a exclusão
+        await ia.ExcluirEventoAsync(evento.Id, ct);
         // o banco apaga as fotos em cascata, então as chaves são lidas antes
-        var arquivos = await fotos.ListarTodasAsync(evento.Id, ct);
+        foreach (var foto in await fotos.ListarTodasAsync(evento.Id, ct))
+            await armazenamento.ExcluirArquivosAsync(foto, ct);
         eventos.Remover(evento);
         await unidade.SalvarAsync(ct);
 
-        foreach (var foto in arquivos)
-            await armazenamento.ExcluirArquivosAsync(foto, ct);
-
         try
         {
+            // segunda passada, contra uma indexação simultânea
             await ia.ExcluirEventoAsync(evento.Id, ct);
         }
         catch (Exception erro) when (erro is not OperationCanceledException)
         {
-            // dados biométricos órfãos: a exclusão por retenção (fase 5) também os remove
-            log.LogWarning(erro, "Não foi possível apagar os rostos do evento {EventoId} no serviço de IA.", evento.Id);
+            log.LogWarning(erro, "Não foi possível repetir a exclusão dos rostos do evento {EventoId}.", evento.Id);
         }
     }
 }
