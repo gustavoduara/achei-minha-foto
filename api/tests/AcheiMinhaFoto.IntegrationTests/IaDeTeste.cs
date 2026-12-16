@@ -21,6 +21,9 @@ public sealed class IaDeTeste : IServicoDeIa
 
     public int RostosPorFoto { get; set; } = 2;
 
+    /// <summary>Faz o serviço parecer indisponível para a verificação de saúde.</summary>
+    public bool SaudeForaDoAr { get; set; }
+
     /// <summary>O identificador da operação visto em cada chamada de indexação da foto, na ordem.</summary>
     public IReadOnlyList<string?> Correlacoes(Guid fotoId) => _correlacoes.TryGetValue(fotoId, out var vistas) ? [.. vistas] : [];
 
@@ -96,4 +99,10 @@ public sealed class IaDeTeste : IServicoDeIa
         ExclusoesDoTitular.Add((eventoId, selfie.Length));
         return Task.FromResult(RostosDoTitular);
     }
+}
+
+internal sealed class SaudeDaIaDeTeste(IaDeTeste ia) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        Task.FromResult(new HttpResponseMessage(ia.SaudeForaDoAr ? System.Net.HttpStatusCode.ServiceUnavailable : System.Net.HttpStatusCode.OK));
 }
