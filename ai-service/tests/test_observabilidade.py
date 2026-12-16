@@ -4,7 +4,13 @@ import re
 
 from fastapi.testclient import TestClient
 
-from app.observabilidade import FormatadorJson, MiddlewareDeCorrelacao, correlacao, escolher_id
+from app.observabilidade import (
+    FormatadorJson,
+    MiddlewareDeCorrelacao,
+    configurar_logs,
+    correlacao,
+    escolher_id,
+)
 
 
 def test_aproveita_id_bem_formado_e_troca_o_resto():
@@ -45,3 +51,24 @@ def test_middleware_devolve_o_id_e_o_mantem_durante_a_requisicao(caplog):
     campos = [r.campos for r in caplog.records if r.name == "ia.http"]
     assert campos and campos[0]["caminho"] == "/eco" and campos[0]["status"] == 200
     assert correlacao.get() is None
+
+
+def test_configurar_logs_manda_tudo_em_json_e_cala_o_log_de_acesso(capsys):
+    raiz = logging.getLogger()
+    antes = (raiz.handlers[:], raiz.level)
+    acesso = logging.getLogger("uvicorn.access")
+    try:
+        configurar_logs()
+        try:
+            raise ValueError("quebrou")
+        except ValueError:
+            logging.getLogger("uvicorn.error").exception("falha no pedido")
+
+        linha = json.loads(capsys.readouterr().out.strip())
+        assert linha["origem"] == "uvicorn.error"
+        assert "ValueError: quebrou" in linha["erro"]
+        assert "CorrelationId" not in linha
+        assert acesso.disabled
+    finally:
+        raiz.handlers, raiz.level = antes
+        acesso.disabled = False
