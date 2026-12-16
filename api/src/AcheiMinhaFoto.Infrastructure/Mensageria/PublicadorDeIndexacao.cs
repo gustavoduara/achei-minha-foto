@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Indexacao;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
@@ -34,6 +35,9 @@ public sealed class PublicadorDeIndexacao(ConexaoRabbitMq conexao, IOptions<Rabb
             ContentType = "application/json",
             Headers = new Dictionary<string, object?> { [CabecalhoDeTentativa] = mensagem.Tentativa },
         };
+        // o mesmo identificador da requisição (ou da mensagem, numa retentativa) segue com a mensagem
+        if (Correlacao.Atual is { } correlacao)
+            propriedades.CorrelationId = correlacao;
         if (motivo is not null)
             propriedades.Headers[CabecalhoDoMotivo] = motivo.Length > 500 ? motivo[..500] : motivo;
 

@@ -2,6 +2,7 @@ using Amazon.S3;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using AcheiMinhaFoto.Application.Indexacao;
+using AcheiMinhaFoto.Infrastructure.Ia;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -90,6 +91,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             servicos.RemoveAll<IServicoDeIa>();
             servicos.AddSingleton<IServicoDeIa>(Ia);
+            // a verificação de saúde também não deve sair para a rede
+            servicos.AddHttpClient(IaHealthCheck.Cliente).ConfigurePrimaryHttpMessageHandler(() => new SaudeDaIaDeTeste(Ia));
         });
     }
 

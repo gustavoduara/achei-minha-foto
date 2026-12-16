@@ -56,13 +56,15 @@ public static class DependencyInjection
             .BindConfiguration(IaOptions.Secao)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddTransient<CorrelacaoHandler>();
         services.AddHttpClient<IServicoDeIa, ClienteDeIa>((provider, http) =>
         {
             var opcoes = provider.GetRequiredService<IOptions<IaOptions>>().Value;
             http.BaseAddress = new Uri(opcoes.Url.TrimEnd('/') + "/");
             http.Timeout = TimeSpan.FromSeconds(opcoes.TempoLimiteEmSegundos);
             http.DefaultRequestHeaders.Add("X-Api-Key", opcoes.ChaveApi);
-        });
+        })
+        .AddHttpMessageHandler<CorrelacaoHandler>();
 
         services.AddOptions<RabbitMqOptions>()
             .BindConfiguration(RabbitMqOptions.Secao)
@@ -100,11 +102,19 @@ public static class DependencyInjection
                 ? provider.GetRequiredService<GatewayMercadoPago>()
                 : provider.GetRequiredService<GatewaySimulado>());
 
+        services.AddHttpClient(IaHealthCheck.Cliente, (provider, http) =>
+        {
+            http.BaseAddress = new Uri(provider.GetRequiredService<IOptions<IaOptions>>().Value.Url.TrimEnd('/') + "/");
+            // a verificação precisa responder logo, mesmo com a IA travada
+            http.Timeout = TimeSpan.FromSeconds(3);
+        });
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("postgres", tags: ["pronto"])
             .AddCheck<ArmazenamentoHealthCheck>("armazenamento", tags: ["pronto"])
             // sem o broker o upload continua e a varredura recupera as fotos: indica problema, não impede
-            .AddCheck<RabbitMqHealthCheck>("rabbitmq", HealthStatus.Degraded, tags: ["pronto"]);
+            .AddCheck<RabbitMqHealthCheck>("rabbitmq", HealthStatus.Degraded, tags: ["pronto"])
+            // sem a IA a busca falha, mas o resto continua funcionando
+            .AddCheck<IaHealthCheck>("ia", HealthStatus.Degraded, tags: ["pronto"]);
 
         return services;
     }

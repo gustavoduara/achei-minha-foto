@@ -21,6 +21,8 @@ services:
       RabbitMq__Host: rabbitmq
       RabbitMq__Usuario: ${RABBITMQ_USER}
       RabbitMq__Senha: ${RABBITMQ_PASSWORD}
+      # vazio = sem telemetria (ADR 21)
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       # simulado | MercadoPago (precisa das credenciais abaixo)
       Pagamento__Provedor: ${PAGAMENTO_PROVEDOR:-Simulado}
       Pagamento__SegredoDoWebhook: ${PAGAMENTO_SEGREDO_DO_WEBHOOK:?defina no arquivo .env}

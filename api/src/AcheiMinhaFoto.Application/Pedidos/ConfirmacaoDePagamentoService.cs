@@ -75,6 +75,7 @@ public class ConfirmacaoDePagamentoService(
                 if (pedido.ConfirmarPagamento(agora))
                 {
                     await unidade.SalvarAsync(ct);
+                    Metricas.PedidoPago();
                     log.LogInformation("Pedido {Pedido} pago ({Total}).", pedido.Id, pedido.Total);
                 }
 

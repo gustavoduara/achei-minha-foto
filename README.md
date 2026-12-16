@@ -55,7 +55,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [x] Fase 6: [front-end do fotógrafo](web/README.md)
 - [x] Fase 7: front-end público (página do convidado em `/e/{código}`)
 - [x] Fase 8: pagamento (Pix) e entrega por link temporário ([decisões](docs/adr/0020-pedido-pagamento-e-entrega.md))
-- [ ] Fase 9: qualidade e observabilidade
+- [x] Fase 9: [qualidade e observabilidade](docs/QUALIDADE.md)
 - [ ] Fase 10: DevOps, documentação e auditoria
 
 ## Documentação
@@ -64,6 +64,7 @@ bash infra/scripts/verificar-ambiente.sh
 - [API: endpoints, testes e migrations](api/README.md)
 - [Front-end: como rodar e organização](web/README.md)
 - [Arquitetura](docs/ARQUITETURA.md)
+- [Testes, cobertura e observabilidade](docs/QUALIDADE.md)
 - [LGPD: dados tratados, direitos e retenção](docs/LGPD.md)
 - [Decisões de arquitetura](docs/adr/README.md)
 

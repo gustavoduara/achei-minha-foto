@@ -49,3 +49,6 @@ ai-service/avaliacao/imagens/
 *.log
 .DS_Store
 Thumbs.db
+
+# relatórios de cobertura do .net
+cobertura/

@@ -289,6 +289,23 @@ public class ProcessamentoTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Saude_pronta_fica_degradada_sem_a_ia_mas_continua_respondendo_200()
+    {
+        api.Ia.SaudeForaDoAr = true;
+        try
+        {
+            var resposta = await api.CreateClient().GetAsync("/saude/pronta");
+
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            Assert.Equal("Degraded", await resposta.Content.ReadAsStringAsync());
+        }
+        finally
+        {
+            api.Ia.SaudeForaDoAr = false;
+        }
+    }
+
+    [Fact]
     public async Task Saude_pronta_informa_o_rabbitmq()
     {
         var resposta = await api.CreateClient().GetAsync("/saude/pronta");

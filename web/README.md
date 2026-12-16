@@ -38,6 +38,8 @@ npm test -- --watch=false
 npm run build
 ```
 
+Os testes de ponta a ponta (`npm run e2e`) precisam do ambiente no ar; veja [docs/QUALIDADE.md](../docs/QUALIDADE.md).
+
 ## Organização
 
 | Pasta | Conteúdo |
