@@ -1,3 +1,4 @@
+using AcheiMinhaFoto.Application.Comum;
 using AcheiMinhaFoto.Application.Abstracoes;
 using AcheiMinhaFoto.Domain.Fotos;
 using Microsoft.Extensions.Logging;
@@ -44,6 +45,7 @@ public class IndexadorDeFotos(
         foto.ConcluirIndexacao(resultado.RostosIndexados, relogio.GetUtcNow());
         await unidade.SalvarAsync(ct);
         await NotificarAsync(foto, ct);
+        Metricas.FotoIndexada();
         log.LogInformation(
             "Foto {FotoId} indexada: {Detectados} rostos detectados, {Indexados} indexados.",
             fotoId, resultado.RostosDetectados, resultado.RostosIndexados);
@@ -60,6 +62,7 @@ public class IndexadorDeFotos(
         foto.RegistrarFalha(motivo, relogio.GetUtcNow());
         await unidade.SalvarAsync(ct);
         await NotificarAsync(foto, ct);
+        Metricas.FotoComFalha();
         log.LogWarning("Foto {FotoId} marcada como falha: {Motivo}", fotoId, foto.MotivoDaFalha);
     }
 

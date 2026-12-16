@@ -19,6 +19,7 @@ builder.Services.AddSerilog((_, log) => log
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext());
 
+builder.Services.AddTelemetria(builder.Configuration);
 builder.Services.AddDocumentacao();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();

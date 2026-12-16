@@ -29,7 +29,10 @@ public class BuscaPorSelfieService(
         var bytes = await LerSelfieAsync(selfie, ct);
         var encontradas = await ia.BuscarAsync(evento.Id, bytes, ct);
         if (encontradas.Count == 0)
+        {
+            Metricas.BuscaAtendida(achou: false);
             return new BuscaResponse(0, []);
+        }
 
         // a IA já filtra por evento; conferir aqui garante o isolamento mesmo se ela errar
         var doEvento = (await fotos.ListarIndexadasPorIdsAsync(evento.Id, encontradas.Select(f => f.FotoId).ToArray(), ct))
@@ -42,6 +45,7 @@ public class BuscaPorSelfieService(
                 armazenamento.GerarUrlTemporaria(Repositorio.Miniaturas, f.ChaveMiniatura, FotoService.ValidadeDasUrls),
                 armazenamento.GerarUrlTemporaria(Repositorio.MarcaDagua, f.ChaveMarcaDagua, FotoService.ValidadeDasUrls)))
             .ToArray();
+        Metricas.BuscaAtendida(achou: resposta.Length > 0);
         return new BuscaResponse(resposta.Length, resposta);
     }
 
