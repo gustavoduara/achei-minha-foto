@@ -86,3 +86,35 @@ jobs:
         run: npm test -- --watch=false
       - name: compilar
         run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: preparar variáveis
+        run: cp .env.example .env
+      - name: baixar os retratos de teste (domínio público)
+        run: python3 ai-service/avaliacao/baixar_imagens.py hague-01.jpg hague-03.jpg cassada-01.jpg
+      - name: subir o ambiente do zero
+        run: docker compose up -d --build --wait
+      - name: instalar dependências e o navegador
+        working-directory: web
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: testar de ponta a ponta
+        working-directory: web
+        run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: relatorio-e2e
+          path: web/playwright-report
+          retention-days: 7
+      - name: logs em caso de falha
+        if: failure()
+        run: docker compose logs
