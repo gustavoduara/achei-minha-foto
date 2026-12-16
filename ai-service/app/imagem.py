@@ -24,6 +24,9 @@ def decodificar(conteudo: bytes, pixels_maximos: int) -> np.ndarray:
                 )
             imagem.load()
             rgb = ImageOps.exif_transpose(imagem).convert("RGB")
+    # o Pillow recusa sozinho dimensões absurdas, antes da nossa conferência
+    except Image.DecompressionBombError as erro:
+        raise ErroDeNegocio(413, "imagem_grande", "A imagem é grande demais.") from erro
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as erro:
         raise _invalida() from erro
 
