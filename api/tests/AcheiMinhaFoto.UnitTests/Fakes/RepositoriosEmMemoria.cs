@@ -122,6 +122,11 @@ internal sealed class FotosEmMemoria : IFotoRepository
     public Task<IReadOnlyList<Foto>> ListarTodasAsync(Guid eventoId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId)]);
 
+    public HashSet<Guid> SemBiometria { get; } = [];
+
+    public async Task<bool> PodeTerRostosAsync(Guid fotoId, CancellationToken ct) =>
+        !SemBiometria.Contains(fotoId) && await ObterPorIdAsync(fotoId, ct) is not null;
+
     public Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct) => Task.FromResult(Vendidas.Contains(fotoId));
 
     public void Adicionar(Foto foto)

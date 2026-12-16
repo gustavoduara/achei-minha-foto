@@ -78,6 +78,12 @@ public class Evento : Entidade
             throw new RegraDeNegocioException("Os dados biométricos deste evento já foram apagados; não é possível enviar novas fotos.");
     }
 
+    public void GarantirQueAindaGuardaBiometria()
+    {
+        if (BiometriaExcluidaEm is not null)
+            throw new RegraDeNegocioException("Os dados biométricos deste evento já foram apagados.");
+    }
+
     private void GarantirNaoEncerrado()
     {
         if (Status == StatusEvento.Encerrado)

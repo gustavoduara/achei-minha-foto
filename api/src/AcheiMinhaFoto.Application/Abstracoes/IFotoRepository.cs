@@ -28,6 +28,12 @@ public interface IFotoRepository
     Task<Pagina<Foto>> ListarAsync(Guid eventoId, int numero, int tamanho, CancellationToken ct);
     Task<IReadOnlyList<Foto>> ListarTodasAsync(Guid eventoId, CancellationToken ct);
     Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct);
+    /// <summary>
+    /// Consulta o banco na hora, sem usar o que já está em memória: a foto ainda existe e o evento dela ainda
+    /// guarda biometria.
+    /// </summary>
+    Task<bool> PodeTerRostosAsync(Guid fotoId, CancellationToken ct);
+
     void Adicionar(Foto foto);
     void Remover(Foto foto);
 }

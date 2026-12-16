@@ -1,4 +1,5 @@
 using AcheiMinhaFoto.Application.Abstracoes;
+using AcheiMinhaFoto.Domain.Eventos;
 using AcheiMinhaFoto.Domain.Fotos;
 using AcheiMinhaFoto.Domain.Pedidos;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +59,10 @@ internal sealed class FotoRepository(AppDbContext db) : IFotoRepository
 
     public Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct) =>
         db.Set<ItemPedido>().AnyAsync(i => i.FotoId == fotoId, ct);
+
+    public Task<bool> PodeTerRostosAsync(Guid fotoId, CancellationToken ct) =>
+        db.Set<Foto>().AsNoTracking().AnyAsync(
+            f => f.Id == fotoId && db.Set<Evento>().Any(e => e.Id == f.EventoId && e.BiometriaExcluidaEm == null), ct);
 
     public void Adicionar(Foto foto) => db.Add(foto);
 

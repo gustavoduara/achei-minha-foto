@@ -60,6 +60,29 @@ public class IndexadorDeFotosTests
     }
 
     [Fact]
+    public async Task Evento_sem_biometria_nao_e_indexado()
+    {
+        _fotos.SemBiometria.Add(_foto.Id);
+
+        var resultado = await _indexador.ProcessarAsync(_foto.Id, Ct);
+
+        Assert.Equal(ResultadoDoProcessamento.Ignorada, resultado);
+        Assert.Equal(StatusFoto.Falhou, _foto.Status);
+        Assert.Empty(_ia.Indexadas);
+    }
+
+    [Fact]
+    public async Task Rostos_gravados_depois_da_exclusao_sao_apagados()
+    {
+        _ia.DuranteAIndexacao = () => _fotos.SemBiometria.Add(_foto.Id);
+
+        var resultado = await _indexador.ProcessarAsync(_foto.Id, Ct);
+
+        Assert.Equal(ResultadoDoProcessamento.Ignorada, resultado);
+        Assert.Equal((_foto.EventoId, (Guid?)_foto.Id), Assert.Single(_ia.Exclusoes));
+    }
+
+    [Fact]
     public async Task Foto_excluida_e_ignorada() =>
         Assert.Equal(ResultadoDoProcessamento.Ignorada, await _indexador.ProcessarAsync(Guid.NewGuid(), Ct));
 
