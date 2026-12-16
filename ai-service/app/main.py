@@ -10,6 +10,7 @@ from app.config import Configuracoes, obter_configuracoes
 from app.erros import ErroDeNegocio, registrar_tratadores
 from app.esquemas import BuscaResposta, ExclusaoResposta, IndexacaoResposta
 from app.motor import Motor, MotorInsightFace
+from app.observabilidade import MiddlewareDeCorrelacao, configurar_logs
 from app.repositorio import RepositorioDeRostos
 from app.seguranca import exigir_chave
 from app.servico import ServicoDeRostos
@@ -142,6 +143,7 @@ def criar_app(
 
     app = FastAPI(title="Achei Minha Foto: serviço de IA", version="0.4.0", lifespan=ciclo_de_vida)
     registrar_tratadores(app)
+    app.add_middleware(MiddlewareDeCorrelacao)
     app.include_router(v1)
     app.include_router(saude)
     return app
@@ -149,4 +151,5 @@ def criar_app(
 
 def app_padrao() -> FastAPI:
     """Ponto de entrada do uvicorn: uvicorn app.main:app_padrao --factory."""
+    configurar_logs()
     return criar_app()
