@@ -35,6 +35,10 @@ public class IndexadorDeFotos(
             return ResultadoDoProcessamento.Ignorada;
         }
 
+        // reprocessar devolve a foto a "pendente"; mensagem para uma foto que falhou é cópia antiga
+        if (foto.Status == StatusFoto.Falhou)
+            return ResultadoDoProcessamento.Ignorada;
+
         foto.IniciarProcessamento(relogio.GetUtcNow());
         await unidade.SalvarAsync(ct);
         await NotificarAsync(foto, ct);
