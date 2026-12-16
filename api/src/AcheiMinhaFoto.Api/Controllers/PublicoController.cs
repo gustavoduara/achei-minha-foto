@@ -63,7 +63,10 @@ public class PublicoController(
     [HttpPost("eventos/{codigoAcesso}/busca")]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
-    [RequestFormLimits(MultipartBodyLengthLimit = LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
+    // o limiar em memória igual ao da requisição impede que a selfie vá para um arquivo temporário
+    [RequestFormLimits(
+        MultipartBodyLengthLimit = LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie,
+        MemoryBufferThreshold = (int)LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
     [ProducesResponseType<BuscaResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
@@ -103,7 +106,10 @@ public class PublicoController(
     [HttpPost("eventos/{codigoAcesso}/exclusao")]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
-    [RequestFormLimits(MultipartBodyLengthLimit = LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
+    // o limiar em memória igual ao da requisição impede que a selfie vá para um arquivo temporário
+    [RequestFormLimits(
+        MultipartBodyLengthLimit = LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie,
+        MemoryBufferThreshold = (int)LimitesDeRequisicao.TamanhoMaximoDaRequisicaoComSelfie)]
     [ProducesResponseType<ExclusaoDoTitularResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
