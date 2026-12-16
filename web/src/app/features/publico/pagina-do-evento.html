@@ -48,6 +48,9 @@
           <mat-checkbox [checked]="aceitou()" (change)="aceitou.set($event.checked)">
             Li e aceito o termo
           </mat-checkbox>
+          @if (erro(); as mensagem) {
+            <p class="erro" role="alert">{{ mensagem }}</p>
+          }
           <div class="acoes">
             <button
               matButton="filled"
@@ -144,6 +147,9 @@
               </ul>
               <div class="acoes">
                 <button matButton type="button" (click)="selecionarTodas()">Marcar todas</button>
+                @if (busca.total > maximoPorPedido) {
+                  <span class="pequeno">Cada pedido leva até {{ maximoPorPedido }} fotos.</span>
+                }
                 @if (selecionadas().size > 0) {
                   <button matButton type="button" (click)="limparSelecao()">Limpar</button>
                 }

@@ -32,9 +32,14 @@ export class ProgressoAoVivo implements OnDestroy {
       this.aoVivo.set(true);
       this.sincronia.next();
     };
+    let aberta = false;
     const iniciar = async () => {
       try {
-        await conexao.start();
+        // se só a entrada no grupo falhou, a conexão já está aberta e não pode ser iniciada de novo
+        if (!aberta) {
+          await conexao.start();
+          aberta = true;
+        }
         await entrar();
       } catch {
         this.tentarMaisTarde(conexao, iniciar);
@@ -43,8 +48,11 @@ export class ProgressoAoVivo implements OnDestroy {
 
     conexao.on('ProgressoAtualizado', (dados: ProgressoDoEvento) => this.mensagem.next(dados));
     // o grupo do evento se perde na reconexão
-    conexao.onreconnected(() => void entrar().catch(() => this.aoVivo.set(false)));
-    conexao.onclose(() => this.tentarMaisTarde(conexao, iniciar));
+    conexao.onreconnected(() => void entrar().catch(() => this.tentarMaisTarde(conexao, iniciar)));
+    conexao.onclose(() => {
+      aberta = false;
+      this.tentarMaisTarde(conexao, iniciar);
+    });
     await iniciar();
   }
 

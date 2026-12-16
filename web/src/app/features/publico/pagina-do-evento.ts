@@ -26,6 +26,9 @@ import { reduzirSelfie } from './reduzir-selfie';
 
 export type Passo = 'carregando' | 'indisponivel' | 'termo' | 'selfie' | 'resultado' | 'compra';
 
+/** O mesmo limite da API. */
+const MAXIMO_POR_PEDIDO = 100;
+
 const formatoDeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
@@ -58,6 +61,7 @@ export class PaginaDoEvento implements OnInit, OnDestroy {
   protected readonly selecionadas = signal<ReadonlySet<string>>(new Set());
   protected readonly email = signal('');
 
+  protected readonly maximoPorPedido = MAXIMO_POR_PEDIDO;
   protected readonly total = computed(
     () => this.selecionadas().size * (this.evento()?.precoPorFoto ?? 0),
   );
@@ -121,16 +125,17 @@ export class PaginaDoEvento implements OnInit, OnDestroy {
 
   protected alternar(id: string, marcada: boolean): void {
     const novas = new Set(this.selecionadas());
-    if (marcada) {
-      novas.add(id);
-    } else {
+    if (!marcada) {
       novas.delete(id);
+    } else if (novas.size < MAXIMO_POR_PEDIDO) {
+      novas.add(id);
     }
     this.selecionadas.set(novas);
   }
 
   protected selecionarTodas(): void {
-    this.selecionadas.set(new Set((this.resultado()?.fotos ?? []).map((foto) => foto.id)));
+    const fotos = (this.resultado()?.fotos ?? []).slice(0, MAXIMO_POR_PEDIDO);
+    this.selecionadas.set(new Set(fotos.map((foto) => foto.id)));
   }
 
   protected limparSelecao(): void {

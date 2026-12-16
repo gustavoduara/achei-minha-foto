@@ -7,6 +7,14 @@
       O link está incompleto ou não é de um pedido. Use o link completo, com o que vem depois do
       <code>#</code>, que você recebeu ao criar o pedido.
     </p>
+  } @else if (!pedido()) {
+    <h1>Não foi possível abrir o pedido</h1>
+    <p class="erro" role="alert">{{ erro() }}</p>
+    <div class="acoes">
+      <button matButton="filled" type="button" [disabled]="ocupado()" (click)="atualizar()">
+        Tentar de novo
+      </button>
+    </div>
   } @else if (pedido(); as p) {
     <h1>Seu pedido</h1>
     <p class="detalhes">
