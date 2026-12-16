@@ -4,6 +4,7 @@ using AcheiMinhaFoto.Domain.Comum;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AcheiMinhaFoto.Api.Erros;
 
@@ -29,6 +30,7 @@ internal sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogg
             NaoAutorizadoException => Criar(StatusCodes.Status401Unauthorized, exception.Message),
             NaoEncontradoException => Criar(StatusCodes.Status404NotFound, exception.Message),
             ConflitoException => Criar(StatusCodes.Status409Conflict, exception.Message),
+            DbUpdateConcurrencyException => Criar(StatusCodes.Status409Conflict, "O registro mudou enquanto era alterado. Tente novamente."),
             _ => null,
         };
 

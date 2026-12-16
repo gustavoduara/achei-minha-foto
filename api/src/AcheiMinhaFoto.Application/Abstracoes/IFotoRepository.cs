@@ -27,7 +27,11 @@ public interface IFotoRepository
 
     Task<Pagina<Foto>> ListarAsync(Guid eventoId, int numero, int tamanho, CancellationToken ct);
     Task<IReadOnlyList<Foto>> ListarTodasAsync(Guid eventoId, CancellationToken ct);
+    /// <summary>A foto foi vendida ou tem um Pix em aberto.</summary>
     Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct);
+
+    /// <summary>Apaga os pedidos cancelados que citam a foto; eles não valem nada e a impediriam de sair.</summary>
+    Task RemoverPedidosCanceladosAsync(Guid fotoId, CancellationToken ct);
     /// <summary>
     /// Consulta o banco na hora, sem usar o que já está em memória: a foto ainda existe e o evento dela ainda
     /// guarda biometria.

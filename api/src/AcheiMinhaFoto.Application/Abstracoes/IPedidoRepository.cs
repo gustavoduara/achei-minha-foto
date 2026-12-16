@@ -19,6 +19,9 @@ public interface IPedidoRepository
 
     void Adicionar(Pedido pedido);
 
+    /// <summary>Pedidos ainda aguardando cujo Pix venceu antes do instante dado, rastreados para alteração.</summary>
+    Task<IReadOnlyList<Pedido>> ListarAguardandoVencidosAsync(DateTimeOffset antesDe, int limite, CancellationToken ct);
+
     /// <summary>Só pedidos pagos. Sem fotógrafo, considera todos os eventos.</summary>
     Task<TotaisDeVendas> TotalizarAsync(Guid? fotografoId, CancellationToken ct);
 

@@ -81,6 +81,7 @@ public class FotoService(
         // o registro sai por último: se os rostos ou os arquivos falharem, o fotógrafo repete a exclusão
         await ia.ExcluirFotoAsync(foto.EventoId, foto.Id, ct);
         await armazenamento.ExcluirArquivosAsync(foto, ct);
+        await fotos.RemoverPedidosCanceladosAsync(foto.Id, ct);
         fotos.Remover(foto);
         await unidade.SalvarAsync(ct);
         await ExcluirRostosAsync(foto, ct);

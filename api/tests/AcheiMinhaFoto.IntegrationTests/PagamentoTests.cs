@@ -107,6 +107,24 @@ public class PagamentoTests(ApiFactory api)
         return (convidado, cenario, await resposta.LerAsync<PedidoCriadoResponse>());
     }
 
+    [Fact]
+    public async Task Pix_abandonado_e_cancelado_depois_de_vencer_e_deixa_de_travar_a_foto()
+    {
+        var (_, cenario, criado) = await CompradoAsync(fotos: 1);
+        var rota = $"/api/eventos/{cenario.Evento.Id}/fotos/{cenario.Fotos[0]}";
+        Assert.Equal(HttpStatusCode.Conflict, (await cenario.Fotografo.DeleteAsync(rota)).StatusCode);
+
+        await using (var escopo = api.Services.CreateAsyncScope())
+        {
+            var db = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Set<Pedido>().Where(p => p.Id == criado.Pedido.Id)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.ExpiraEm, DateTimeOffset.UtcNow.AddHours(-1)));
+            await escopo.ServiceProvider.GetRequiredService<PedidosVencidosService>().ExecutarAsync(CancellationToken.None);
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, (await cenario.Fotografo.DeleteAsync(rota)).StatusCode);
+    }
+
     private static HttpRequestMessage Webhook(string provedor, string corpo, string? assinatura)
     {
         var pedido = new HttpRequestMessage(HttpMethod.Post, $"/api/webhooks/pagamentos/{provedor}")

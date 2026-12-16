@@ -45,8 +45,19 @@ public class ConfirmacaoDePagamentoService(
     /// <summary>Pergunta ao provedor e aplica o resultado. Falha do provedor sobe: o webhook responde 5xx e ele repete.</summary>
     public async Task ConferirAsync(Pedido pedido, CancellationToken ct)
     {
-        if (pedido.Status == StatusPedido.Pago || pedido.CobrancaId is null)
+        if (pedido.Status == StatusPedido.Pago)
             return;
+        if (pedido.CobrancaId is null)
+        {
+            // a criação da cobrança se perdeu no caminho: depois de vencido não há o que esperar
+            if (pedido.Status == StatusPedido.AguardandoPagamento && pedido.Expirou(relogio.GetUtcNow() - FolgaParaCancelar))
+            {
+                pedido.Cancelar();
+                await unidade.SalvarAsync(ct);
+            }
+
+            return;
+        }
 
         var situacao = await gateway.ConsultarAsync(pedido.CobrancaId, ct);
         if (situacao is null)

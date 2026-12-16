@@ -127,6 +127,8 @@ internal sealed class FotosEmMemoria : IFotoRepository
     public async Task<bool> PodeTerRostosAsync(Guid fotoId, CancellationToken ct) =>
         !SemBiometria.Contains(fotoId) && await ObterPorIdAsync(fotoId, ct) is not null;
 
+    public Task RemoverPedidosCanceladosAsync(Guid fotoId, CancellationToken ct) => Task.CompletedTask;
+
     public Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct) => Task.FromResult(Vendidas.Contains(fotoId));
 
     public void Adicionar(Foto foto)

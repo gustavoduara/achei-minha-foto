@@ -58,7 +58,12 @@ internal sealed class FotoRepository(AppDbContext db) : IFotoRepository
         await db.Set<Foto>().AsNoTracking().Where(f => ids.Contains(f.Id)).ToListAsync(ct);
 
     public Task<bool> EstaEmPedidoAsync(Guid fotoId, CancellationToken ct) =>
-        db.Set<ItemPedido>().AnyAsync(i => i.FotoId == fotoId, ct);
+        db.Set<Pedido>().AnyAsync(p => p.Status != StatusPedido.Cancelado && p.Itens.Any(i => i.FotoId == fotoId), ct);
+
+    public async Task RemoverPedidosCanceladosAsync(Guid fotoId, CancellationToken ct) =>
+        db.RemoveRange(await db.Set<Pedido>().Include(p => p.Itens)
+            .Where(p => p.Status == StatusPedido.Cancelado && p.Itens.Any(i => i.FotoId == fotoId))
+            .ToListAsync(ct));
 
     public Task<bool> PodeTerRostosAsync(Guid fotoId, CancellationToken ct) =>
         db.Set<Foto>().AsNoTracking().AnyAsync(
