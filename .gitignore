@@ -45,7 +45,6 @@ ai-service/avaliacao/imagens/
 .idea/
 .vscode/*
 !.vscode/extensions.json
-.claude/
 *.log
 .DS_Store
 Thumbs.db
