@@ -24,7 +24,7 @@ export class CriarConta {
   protected readonly enviando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
-    nome: ['', [Validators.required, Validators.maxLength(150)]],
+    nome: ['', [Validators.required, Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email]],
     senha: [
       '',
