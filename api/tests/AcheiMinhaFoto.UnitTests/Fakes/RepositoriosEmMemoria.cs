@@ -94,6 +94,9 @@ internal sealed class FotosEmMemoria : IFotoRepository
     public Task<IReadOnlyList<Foto>> ListarIndexadasPorIdsAsync(Guid eventoId, IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId && f.Status == StatusFoto.Indexada && ids.Contains(f.Id))]);
 
+    public Task<IReadOnlyList<Foto>> ListarPorIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => ids.Contains(f.Id))]);
+
     public Task<IReadOnlyList<Foto>> ListarPorStatusAsync(Guid eventoId, StatusFoto status, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<Foto>>([.. Todas.Where(f => f.EventoId == eventoId && f.Status == status)]);
 

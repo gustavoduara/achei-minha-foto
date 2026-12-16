@@ -21,7 +21,9 @@ public class PersistenciaTests(ApiFactory api)
         var evento = Evento.Criar(usuario.Id, new DadosEvento("Show", new DateOnly(2026, 12, 1), 9.90m), agora);
         evento.Publicar();
         var foto = Foto.Criar(evento.Id, "a.jpg", "jpg", "image/jpeg", 10, agora);
-        var pedido = Pedido.Criar(evento, [foto], "comprador@exemplo.test", agora);
+        foto.IniciarProcessamento(agora);
+        foto.ConcluirIndexacao(1, agora);
+        var pedido = Pedido.Criar(evento, [foto], "comprador@exemplo.test", new string('a', 64), TimeSpan.FromMinutes(30), agora);
         var consentimento = ConsentimentoLGPD.Registrar(evento.Id, "1.0", "Encontrar fotos", new string('a', 64), agora);
 
         await using (var escopo = api.Services.CreateAsyncScope())
@@ -37,7 +39,7 @@ public class PersistenciaTests(ApiFactory api)
 
         Assert.Equal(9.90m, salvo.Total);
         Assert.Equal(foto.Id, Assert.Single(salvo.Itens).FotoId);
-        Assert.Equal(StatusFoto.Pendente, (await banco.Set<Foto>().SingleAsync(f => f.Id == foto.Id)).Status);
+        Assert.Equal(StatusFoto.Indexada, (await banco.Set<Foto>().SingleAsync(f => f.Id == foto.Id)).Status);
         Assert.True((await banco.Set<ConsentimentoLGPD>().SingleAsync(c => c.Id == consentimento.Id)).EstaAtivo);
     }
 }

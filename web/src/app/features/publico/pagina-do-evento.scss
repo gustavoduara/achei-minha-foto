@@ -38,6 +38,38 @@
   margin: 1rem 0;
 }
 
+.carrinho {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.rotulo {
+  display: block;
+  margin-top: 1rem;
+  font: var(--mat-sys-label-large);
+}
+
+.texto {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.25rem;
+  padding: 0.75rem;
+  font: inherit;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+}
+
 .grade {
   list-style: none;
   padding: 0;

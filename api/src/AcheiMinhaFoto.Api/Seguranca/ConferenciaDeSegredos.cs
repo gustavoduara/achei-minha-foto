@@ -14,6 +14,9 @@ public static class ConferenciaDeSegredos
         "Armazenamento:ChaveSecreta",
         "ConnectionStrings:Postgres",
         "AdminInicial:Senha",
+        "Pagamento:SegredoDoWebhook",
+        "MercadoPago:TokenDeAcesso",
+        "MercadoPago:SegredoDoWebhook",
     ];
 
     public static void Exigir(IConfiguration configuracao, IHostEnvironment ambiente)
@@ -25,5 +28,13 @@ public static class ConferenciaDeSegredos
         if (fracos.Length > 0)
             throw new InvalidOperationException(
                 $"Estes valores ainda são os de exemplo do .env.example e precisam ser trocados antes de rodar fora do desenvolvimento: {string.Join(", ", fracos)}.");
+
+        // o provedor simulado aprova pagamento de mentira: em produção só com permissão explícita
+        var provedor = configuracao["Pagamento:Provedor"];
+        if ((string.IsNullOrWhiteSpace(provedor) || provedor.Equals("Simulado", StringComparison.OrdinalIgnoreCase))
+            && !configuracao.GetValue<bool>("Pagamento:PermitirSimuladoEmProducao"))
+            throw new InvalidOperationException(
+                "O provedor de pagamento simulado não pode ser usado fora do desenvolvimento. Configure Pagamento:Provedor=MercadoPago "
+                + "(ou, só para uma demonstração pública, Pagamento:PermitirSimuladoEmProducao=true).");
     }
 }

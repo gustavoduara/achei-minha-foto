@@ -94,6 +94,7 @@ export interface EventoPublico {
   versaoTermo: string;
   finalidade: string;
   excluirRostosEm: string;
+  precoPorFoto: number;
 }
 
 export interface Consentimento {
@@ -116,4 +117,55 @@ export interface Busca {
 
 export interface Exclusao {
   rostosRemovidos: number;
+}
+
+export type StatusDoPedido = 'AguardandoPagamento' | 'Pago' | 'Cancelado';
+
+export interface ItemDoPedido {
+  fotoId: string;
+  preco: number;
+  urlMiniatura: string;
+  /** Só depois de pago, e vale por pouco tempo. */
+  urlDownload: string | null;
+}
+
+export interface Pedido {
+  id: string;
+  status: StatusDoPedido;
+  eventoNome: string;
+  total: number;
+  expiraEm: string;
+  pixCopiaECola: string | null;
+  /** O provedor é o simulado: a tela pode oferecer o botão de pagar de mentira. */
+  simulado: boolean;
+  pagoEm: string | null;
+  validadeDosLinks: string | null;
+  itens: ItemDoPedido[];
+}
+
+export interface PedidoCriado {
+  /** Aparece só nesta resposta: é o que abre o pedido. */
+  token: string;
+  pedido: Pedido;
+}
+
+export interface Venda {
+  pedidoId: string;
+  eventoNome: string;
+  pagoEm: string;
+  fotos: number;
+  total: number;
+  comprador: string;
+}
+
+export interface Vendas {
+  totais: { pedidos: number; fotos: number; receita: number };
+  porEvento: {
+    eventoId: string;
+    eventoNome: string;
+    pedidos: number;
+    fotos: number;
+    receita: number;
+  }[];
+  pedidos: Pagina<Venda>;
 }

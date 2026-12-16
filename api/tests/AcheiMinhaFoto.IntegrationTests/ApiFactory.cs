@@ -57,6 +57,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private string EnderecoMinio => $"http://{_minio.Hostname}:{_minio.GetMappedPublicPort(9000)}";
 
+    public const string SegredoDoWebhook = "segredo-do-webhook-usado-apenas-nos-testes-123456";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -72,7 +74,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // os testes fazem centenas de chamadas do mesmo "IP"; os testes de limite usam uma factory própria
         builder.UseSetting("Limites:PublicoPorMinuto", "100000");
         builder.UseSetting("Limites:AutenticacaoPorMinuto", "100000");
+        builder.UseSetting("Limites:PedidosPorMinuto", "100000");
         builder.UseSetting("Limites:GlobalPorMinuto", "100000");
+        builder.UseSetting("Pagamento:SegredoDoWebhook", SegredoDoWebhook);
         builder.UseSetting("Ia:Url", "http://ia.invalido.test");
         builder.UseSetting("Ia:ChaveApi", "chave-da-ia-usada-apenas-nos-testes-123456");
         builder.UseSetting("RabbitMq:Host", _rabbit.Hostname);

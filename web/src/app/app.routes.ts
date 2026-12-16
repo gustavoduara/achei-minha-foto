@@ -59,6 +59,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/publico/pagina-do-evento').then((m) => m.PaginaDoEvento),
   },
+  {
+    path: 'pedido/:id',
+    title: 'Pedido · Achei Minha Foto',
+    loadComponent: () =>
+      import('./features/publico/pedido/pagina-do-pedido').then((m) => m.PaginaDoPedido),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'eventos' },
   { path: '**', redirectTo: 'eventos' },
 ];

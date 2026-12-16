@@ -1,5 +1,6 @@
 using AcheiMinhaFoto.Api.Seguranca;
 using AcheiMinhaFoto.Application.Lgpd;
+using AcheiMinhaFoto.Application.Pedidos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -20,7 +21,8 @@ namespace AcheiMinhaFoto.Api.Controllers;
 public class PublicoController(
     ConsentimentoService consentimentos,
     BuscaPorSelfieService busca,
-    ExclusaoDoTitularService exclusao) : ControllerBase
+    ExclusaoDoTitularService exclusao,
+    PedidoService pedidos) : ControllerBase
 {
     public const string CabecalhoDoConsentimento = "X-Consentimento";
 
@@ -73,6 +75,27 @@ public class PublicoController(
     {
         Response.Headers.CacheControl = "no-store";
         return await busca.BuscarAsync(codigoAcesso, comprovante, new SelfieRecebida(selfie.Length, selfie.OpenReadStream), ct);
+    }
+
+    /// <summary>Cria um pedido de fotos do evento e a cobrança Pix.</summary>
+    /// <remarks>
+    /// Exige o comprovante do consentimento. O preço vem do evento, nunca do corpo. A resposta traz o token do
+    /// pedido uma única vez: sem ele ninguém consegue abrir o pedido, nem quem tem o link da página.
+    /// </remarks>
+    [HttpPost("eventos/{codigoAcesso}/pedidos")]
+    [ProducesResponseType<PedidoCriadoResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<PedidoCriadoResponse>> CriarPedido(
+        string codigoAcesso,
+        NovoPedidoRequest request,
+        [FromHeader(Name = CabecalhoDoConsentimento)] string? comprovante,
+        CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var criado = await pedidos.CriarAsync(codigoAcesso, comprovante, request, ct);
+        return StatusCode(StatusCodes.Status201Created, criado);
     }
 
     /// <summary>Pede a exclusão dos próprios rostos do evento e revoga o consentimento.</summary>

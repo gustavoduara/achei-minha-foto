@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { EventoPublico } from '../../core/api/modelos';
 import { Confirmacao } from '../../shared/confirmacao';
@@ -22,16 +23,19 @@ const evento: EventoPublico = {
   versaoTermo: '1.0',
   finalidade: 'Comparar o seu rosto com os das fotos.',
   excluirRostosEm: '2027-02-18',
+  precoPorFoto: 12.5,
 };
 
 describe('página do convidado', () => {
   let servidor: HttpTestingController;
   let comprovantes: ComprovanteGuardado;
   const perguntar = vi.fn();
+  const navegar = vi.fn();
 
   beforeEach(() => {
     sessionStorage.clear();
     perguntar.mockReset().mockReturnValue(of(true));
+    navegar.mockReset().mockResolvedValue(true);
     // sem canvas no jsdom: a redução cai no arquivo original, que é o que queremos testar aqui
     vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('sem suporte')));
     // o jsdom não cria URLs de Blob; o que importa é a prévia usar a URL e depois soltá-la
@@ -43,6 +47,7 @@ describe('página do convidado', () => {
         provideHttpClientTesting(),
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         { provide: Confirmacao, useValue: { perguntar } },
+        { provide: Router, useValue: { navigate: navegar } },
       ],
     });
     servidor = TestBed.inject(HttpTestingController);
@@ -240,5 +245,105 @@ describe('página do convidado', () => {
 
     expect(comprovantes.ler(CODIGO)).toBeNull();
     expect(ctx.html.textContent).toContain('3 rostos apagados');
+  });
+
+  describe('compra', () => {
+    async function comResultado(total = 3) {
+      comprovantes.gravar(CODIGO, 'id.segredo');
+      const ctx = await abrir();
+      await escolherSelfie(ctx);
+      ctx.botao('Buscar minhas fotos')!.click();
+      servidor.expectOne(`${URL_EVENTO}/busca`).flush(busca(total));
+      await ctx.tela.whenStable();
+      const marcar = async (indices: number[]) => {
+        const caixas = ctx.html.querySelectorAll<HTMLInputElement>('.grade input[type=checkbox]');
+        indices.forEach((i) => caixas[i].click());
+        await ctx.tela.whenStable();
+      };
+      return { ...ctx, marcar };
+    }
+
+    it('só deixa comprar com fotos marcadas e soma pelo preço do evento', async () => {
+      const ctx = await comResultado();
+      expect(ctx.botao('Comprar')!.disabled).toBe(true);
+      expect(ctx.html.querySelector('.carrinho')!.textContent).toContain('0 fotos');
+
+      await ctx.marcar([0, 2]);
+
+      const carrinho = ctx.html.querySelector('.carrinho')!.textContent!.replace(/\u00a0/g, ' ');
+      expect(carrinho).toContain('2 fotos');
+      expect(carrinho).toContain('R$ 25,00');
+      expect(ctx.botao('Comprar')!.disabled).toBe(false);
+    });
+
+    it('marcar todas e limpar', async () => {
+      const ctx = await comResultado();
+
+      ctx.botao('Marcar todas')!.click();
+      await ctx.tela.whenStable();
+      expect(ctx.html.querySelector('.carrinho')!.textContent).toContain('3 fotos');
+
+      ctx.botao('Limpar')!.click();
+      await ctx.tela.whenStable();
+      expect(ctx.html.querySelector('.carrinho')!.textContent).toContain('0 fotos');
+    });
+
+    it('pede o e-mail, cria o pedido com o consentimento e leva à página do pedido com o token no fragmento', async () => {
+      const ctx = await comResultado();
+      await ctx.marcar([0, 1]);
+      ctx.botao('Comprar')!.click();
+      await ctx.tela.whenStable();
+      expect(ctx.botao('Gerar o Pix')!.disabled).toBe(true);
+
+      const campo = ctx.html.querySelector<HTMLInputElement>('input[type=email]')!;
+      campo.value = 'ana@exemplo.com';
+      campo.dispatchEvent(new Event('input'));
+      await ctx.tela.whenStable();
+      ctx.botao('Gerar o Pix')!.click();
+
+      const pedido = servidor.expectOne(`${URL_EVENTO}/pedidos`);
+      expect(pedido.request.headers.get('X-Consentimento')).toBe('id.segredo');
+      // o preço não vai no corpo: só as fotos e o e-mail
+      expect(pedido.request.body).toEqual({ fotoIds: ['f0', 'f1'], email: 'ana@exemplo.com' });
+      pedido.flush({ token: 'abc.def', pedido: { id: 'p1' } });
+      await ctx.tela.whenStable();
+
+      expect(navegar).toHaveBeenCalledWith(['/pedido', 'p1'], { fragment: 'abc.def' });
+    });
+
+    it('e-mail inválido não deixa gerar o Pix', async () => {
+      const ctx = await comResultado();
+      await ctx.marcar([0]);
+      ctx.botao('Comprar')!.click();
+      await ctx.tela.whenStable();
+
+      const campo = ctx.html.querySelector<HTMLInputElement>('input[type=email]')!;
+      campo.value = 'isto-nao-e-email';
+      campo.dispatchEvent(new Event('input'));
+      await ctx.tela.whenStable();
+
+      expect(ctx.botao('Gerar o Pix')!.disabled).toBe(true);
+    });
+
+    it('mostra o motivo quando o servidor recusa o pedido e deixa tentar de novo', async () => {
+      const ctx = await comResultado();
+      await ctx.marcar([0]);
+      ctx.botao('Comprar')!.click();
+      await ctx.tela.whenStable();
+      const campo = ctx.html.querySelector<HTMLInputElement>('input[type=email]')!;
+      campo.value = 'ana@exemplo.com';
+      campo.dispatchEvent(new Event('input'));
+      await ctx.tela.whenStable();
+      ctx.botao('Gerar o Pix')!.click();
+
+      servidor
+        .expectOne(`${URL_EVENTO}/pedidos`)
+        .flush({ title: 'O pagamento está indisponível agora.' }, { status: 503, statusText: 'x' });
+      await ctx.tela.whenStable();
+
+      expect(ctx.html.querySelector('[role=alert]')!.textContent).toContain('indisponível');
+      expect(ctx.botao('Gerar o Pix')!.disabled).toBe(false);
+      expect(navegar).not.toHaveBeenCalled();
+    });
   });
 });

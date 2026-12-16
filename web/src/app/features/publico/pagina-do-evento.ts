@@ -1,8 +1,9 @@
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   ElementRef,
+  computed,
   OnDestroy,
   OnInit,
   inject,
@@ -11,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -22,11 +24,13 @@ import { Confirmacao } from '../../shared/confirmacao';
 import { ComprovanteGuardado } from './comprovante-guardado';
 import { reduzirSelfie } from './reduzir-selfie';
 
-export type Passo = 'carregando' | 'indisponivel' | 'termo' | 'selfie' | 'resultado';
+export type Passo = 'carregando' | 'indisponivel' | 'termo' | 'selfie' | 'resultado' | 'compra';
+
+const formatoDeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-pagina-do-evento',
-  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatProgressBarModule],
+  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatCheckboxModule, MatProgressBarModule],
   templateUrl: './pagina-do-evento.html',
   styleUrl: './pagina-do-evento.scss',
 })
@@ -35,6 +39,7 @@ export class PaginaDoEvento implements OnInit, OnDestroy {
   private readonly comprovantes = inject(ComprovanteGuardado);
   private readonly confirmacao = inject(Confirmacao);
   private readonly titulo = inject(Title);
+  private readonly rotas = inject(Router);
 
   /** Código de acesso, vindo da rota. */
   readonly codigo = input.required<string>();
@@ -50,6 +55,13 @@ export class PaginaDoEvento implements OnInit, OnDestroy {
   protected readonly selfie = signal<Blob | null>(null);
   protected readonly previa = signal<string | null>(null);
   protected readonly resultado = signal<Busca | null>(null);
+  protected readonly selecionadas = signal<ReadonlySet<string>>(new Set());
+  protected readonly email = signal('');
+
+  protected readonly total = computed(
+    () => this.selecionadas().size * (this.evento()?.precoPorFoto ?? 0),
+  );
+  protected readonly emailValido = computed(() => formatoDeEmail.test(this.email().trim()));
 
   ngOnInit(): void {
     this.api.evento(this.codigo()).subscribe({
@@ -107,7 +119,54 @@ export class PaginaDoEvento implements OnInit, OnDestroy {
     });
   }
 
+  protected alternar(id: string, marcada: boolean): void {
+    const novas = new Set(this.selecionadas());
+    if (marcada) {
+      novas.add(id);
+    } else {
+      novas.delete(id);
+    }
+    this.selecionadas.set(novas);
+  }
+
+  protected selecionarTodas(): void {
+    this.selecionadas.set(new Set((this.resultado()?.fotos ?? []).map((foto) => foto.id)));
+  }
+
+  protected limparSelecao(): void {
+    this.selecionadas.set(new Set());
+  }
+
+  protected irParaCompra(): void {
+    this.erro.set(null);
+    this.ir('compra');
+  }
+
+  protected voltarParaFotos(): void {
+    this.erro.set(null);
+    this.ir('resultado');
+  }
+
+  /** Cria o pedido e leva para a tela do Pix; o token vai no fragmento, que o servidor nunca recebe. */
+  protected pagar(): void {
+    const comprovante = this.comprovantes.ler(this.codigo());
+    if (!comprovante || !this.emailValido() || this.selecionadas().size === 0) {
+      return;
+    }
+    this.executar(
+      this.api.criarPedido(
+        this.codigo(),
+        [...this.selecionadas()],
+        this.email().trim(),
+        comprovante,
+      ),
+      (criado) =>
+        void this.rotas.navigate(['/pedido', criado.pedido.id], { fragment: criado.token }),
+    );
+  }
+
   protected buscarOutraVez(): void {
+    this.selecionadas.set(new Set());
     this.resultado.set(null);
     this.descartarSelfie();
     this.ir('selfie');
@@ -159,6 +218,7 @@ export class PaginaDoEvento implements OnInit, OnDestroy {
   private voltarAoTermo(aviso: string): void {
     this.comprovantes.apagar(this.codigo());
     this.resultado.set(null);
+    this.selecionadas.set(new Set());
     this.descartarSelfie();
     this.aceitou.set(false);
     this.aviso.set(aviso);

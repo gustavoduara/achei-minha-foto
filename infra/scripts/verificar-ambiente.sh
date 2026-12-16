@@ -31,4 +31,11 @@ status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/a
 test "$status" = "404" || { echo "a rota pública do convidado respondeu $status em vez de 404"; exit 1; }
 curl -sf "http://127.0.0.1:${porta_web}/e/ZZZZZZZZ" | grep -q "<app-root" || { echo "a página do convidado não abriu"; exit 1; }
 
+status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/api/publico/pedidos/00000000-0000-0000-0000-000000000000")
+test "$status" = "403" || { echo "a rota de pedidos respondeu $status em vez de 403 sem token"; exit 1; }
+status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:${porta_web}/api/webhooks/pagamentos/simulado" -H "Content-Type: application/json" -d '{}')
+test "$status" = "401" || { echo "o webhook sem assinatura respondeu $status em vez de 401"; exit 1; }
+status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${porta_web}/api/vendas")
+test "$status" = "401" || { echo "o relatório de vendas respondeu $status sem login"; exit 1; }
+
 echo "ambiente ok"

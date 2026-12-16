@@ -119,7 +119,10 @@
                 enviadas, volte mais tarde.
               </p>
             } @else {
-              <p>As fotos aparecem com marca d'água. Toque em uma para ampliar.</p>
+              <p>
+                As fotos aparecem com marca d'água; as compradas chegam sem ela. Toque em uma para
+                ampliar e marque as que quer comprar ({{ e.precoPorFoto | currency: 'BRL' }} cada).
+              </p>
               <ul class="grade">
                 @for (foto of busca.fotos; track foto.id; let i = $index) {
                   <li>
@@ -130,14 +133,87 @@
                         loading="lazy"
                       />
                     </a>
+                    <mat-checkbox
+                      [checked]="selecionadas().has(foto.id)"
+                      (change)="alternar(foto.id, $event.checked)"
+                    >
+                      Comprar a foto {{ i + 1 }}
+                    </mat-checkbox>
                   </li>
                 }
               </ul>
+              <div class="acoes">
+                <button matButton type="button" (click)="selecionarTodas()">Marcar todas</button>
+                @if (selecionadas().size > 0) {
+                  <button matButton type="button" (click)="limparSelecao()">Limpar</button>
+                }
+              </div>
+              <div class="carrinho" role="status">
+                <span>
+                  {{ selecionadas().size }}
+                  {{ selecionadas().size === 1 ? 'foto' : 'fotos' }} ·
+                  <strong>{{ total() | currency: 'BRL' }}</strong>
+                </span>
+                <button
+                  matButton="filled"
+                  type="button"
+                  [disabled]="selecionadas().size === 0"
+                  (click)="irParaCompra()"
+                >
+                  Comprar
+                </button>
+              </div>
             }
           }
           <div class="acoes">
             <button matButton="outlined" type="button" (click)="buscarOutraVez()">
               Buscar com outra selfie
+            </button>
+          </div>
+        }
+
+        @if (passo() === 'compra') {
+          <h2>Pagar com Pix</h2>
+          <p>
+            {{ selecionadas().size }}
+            {{ selecionadas().size === 1 ? 'foto' : 'fotos' }} sem marca d'água por
+            <strong>{{ total() | currency: 'BRL' }}</strong>. O valor final é conferido pelo
+            servidor.
+          </p>
+          <label class="rotulo" for="email-da-compra">Seu e-mail</label>
+          <input
+            id="email-da-compra"
+            class="texto"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            maxlength="150"
+            [value]="email()"
+            (input)="email.set($any($event.target).value)"
+          />
+          <p class="pequeno">
+            Usamos o e-mail só para identificar a compra. Depois de pagar, guarde o link da página
+            do pedido: é por ele que você baixa as fotos.
+          </p>
+          @if (erro(); as mensagem) {
+            <p class="erro" role="alert">{{ mensagem }}</p>
+          }
+          <div class="acoes">
+            <button
+              matButton="outlined"
+              type="button"
+              [disabled]="ocupado()"
+              (click)="voltarParaFotos()"
+            >
+              Voltar
+            </button>
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="!emailValido() || ocupado()"
+              (click)="pagar()"
+            >
+              Gerar o Pix
             </button>
           </div>
         }

@@ -298,6 +298,11 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("CobrancaId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("cobranca_id");
+
                     b.Property<DateTimeOffset>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
@@ -312,9 +317,28 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("evento_id");
 
+                    b.Property<DateTimeOffset>("ExpiraEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expira_em");
+
                     b.Property<DateTimeOffset?>("PagoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("pago_em");
+
+                    b.Property<string>("PixCopiaECola")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("pix_copia_e_cola");
+
+                    b.Property<string>("Provedor")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("provedor");
+
+                    b.Property<string>("SegredoHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("segredo_hash");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -332,6 +356,13 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
 
                     b.HasIndex("EventoId")
                         .HasDatabaseName("ix_pedidos_evento_id");
+
+                    b.HasIndex("Provedor", "CobrancaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pedidos_provedor_cobranca_id");
+
+                    b.HasIndex("Status", "PagoEm")
+                        .HasDatabaseName("ix_pedidos_status_pago_em");
 
                     b.ToTable("pedidos", (string)null);
                 });
@@ -418,6 +449,40 @@ namespace AcheiMinhaFoto.Infrastructure.Persistencia.Migrations
                         .HasDatabaseName("ix_usuarios_email");
 
                     b.ToTable("usuarios", (string)null);
+                });
+
+            modelBuilder.Entity("AcheiMinhaFoto.Infrastructure.Pagamentos.CobrancaSimulada", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pedido_id");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cobrancas_simuladas");
+
+                    b.HasIndex("PedidoId")
+                        .HasDatabaseName("ix_cobrancas_simuladas_pedido_id");
+
+                    b.ToTable("cobrancas_simuladas", (string)null);
                 });
 
             modelBuilder.Entity("AcheiMinhaFoto.Domain.Consentimentos.ConsentimentoLGPD", b =>

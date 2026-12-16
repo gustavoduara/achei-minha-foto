@@ -31,11 +31,17 @@
 | `POST /api/eventos/{id}/fotos/{fotoId}/reprocessar` | Reprocessar uma foto que falhou |
 | `POST /api/eventos/{id}/processamento/reprocessar` | Reprocessar todas as que falharam |
 | Hub `/hubs/progresso` | SignalR: `EntrarNoEvento(id)` e evento `ProgressoAtualizado` |
-| `GET /api/publico/eventos/{codigo}` | Nome, data e local do evento e o texto do termo, para mostrar antes do aceite (sem login) |
+| `GET /api/publico/eventos/{codigo}` | Nome, data, local, preço por foto e o texto do termo, para mostrar antes do aceite (sem login) |
 | `POST /api/publico/eventos/{codigo}/consentimentos` | Convidado aceita o termo e recebe o comprovante (sem login) |
 | `POST /api/publico/eventos/{codigo}/busca` | Busca por selfie (campo `selfie`) com o cabeçalho `X-Consentimento` |
 | `POST /api/publico/eventos/{codigo}/exclusao` | Titular pede a exclusão dos próprios rostos (selfie + `X-Consentimento`) |
 | `DELETE /api/publico/consentimentos` | Revoga o consentimento (`X-Consentimento`) |
+| `POST /api/publico/eventos/{codigo}/pedidos` | Cria o pedido (`fotoIds`, `email`) e a cobrança Pix; exige `X-Consentimento` e devolve o `token` do pedido uma única vez |
+| `GET /api/publico/pedidos/{id}` | Situação do pedido (cabeçalho `X-Pedido` com o token); pago, traz um link de download de 10 min por foto |
+| `POST /api/publico/pedidos/{id}/conferencia` | Pergunta ao provedor se o Pix foi pago, para quando o aviso não chegou |
+| `POST /api/publico/pedidos/{id}/simulacao` | Faz de conta que o Pix foi pago; só existe com o provedor simulado |
+| `POST /api/webhooks/pagamentos/{provedor}` | Aviso do provedor: `401` se a assinatura não confere, `200` nos demais casos |
+| `GET /api/vendas` | Totais, vendas por evento e pedidos pagos do fotógrafo, com o e-mail do comprador mascarado |
 | `GET /saude/viva`, `GET /saude/pronta` | Health checks |
 
 Um evento de outro fotógrafo responde `404`. Erros seguem o formato ProblemDetails (RFC 9457).
@@ -64,6 +70,24 @@ O convidado não tem conta: identifica o evento pelo código de acesso e prova o
 | `Lgpd__IntervaloDaRetencaoEmMinutos` | 60 | de quanto em quanto tempo procurar rostos vencidos |
 
 Fora do ambiente de desenvolvimento a API se recusa a subir com os valores `troque-...` do `.env.example`.
+
+## Pagamento e entrega
+
+O convidado escolhe fotos e informa o e-mail; **o preço vem sempre do evento**, no servidor. O pedido nasce `AguardandoPagamento` com uma cobrança Pix válida por 30 minutos. O token que abre o pedido segue o formato do comprovante (`id.segredo`): só o hash fica no banco e o token aparece uma única vez. Token ausente, errado ou de outro pedido responde `403`, igual ao pedido inexistente.
+
+O aviso do provedor (webhook) **não é confiável sozinho**: a API confere a assinatura em tempo constante, usa o aviso apenas para saber *qual* pagamento mudou e relê o status e o valor no provedor. O pedido só vira `Pago` se o provedor disser "aprovado" e o valor for igual ao total. Repetir o aviso não muda nada; aviso de pagamento desconhecido responde `200`. Depois de pago, cada consulta ao pedido gera links novos (10 minutos) dos originais. Fotos vendidas não podem ser apagadas (`409`).
+
+| Configuração | Padrão | Para quê |
+|---|---|---|
+| `Pagamento__Provedor` | `Simulado` | `Simulado` ou `MercadoPago` |
+| `Pagamento__SegredoDoWebhook` | (obrigatório) | assina os avisos do provedor simulado; 32+ caracteres |
+| `Pagamento__PermitirSimuladoEmProducao` | `false` | sem isto a API se recusa a subir em produção com o provedor simulado |
+| `MercadoPago__TokenDeAcesso` | vazio | credencial do painel de desenvolvedores do Mercado Pago |
+| `MercadoPago__SegredoDoWebhook` | vazio | chave de assinatura dos webhooks do Mercado Pago |
+| `MercadoPago__UrlDeNotificacao` | vazio | endereço público desta API, terminando em `/api/webhooks/pagamentos/mercadopago` |
+| `Limites__PedidosPorMinuto` | 120 | consulta do pedido (a tela pergunta a cada poucos segundos) |
+
+O provedor simulado guarda as cobranças no banco, assina o aviso com HMAC e segue o mesmo caminho do real, então roda sem conta e no CI. O adaptador do Mercado Pago está implementado e testado com respostas simuladas, mas **ainda não foi exercitado contra o sandbox de verdade**: isso exige credenciais de teste de quem for rodar o projeto ([ADR 20](../docs/adr/0020-pedido-pagamento-e-entrega.md)).
 
 ## Testes
 
