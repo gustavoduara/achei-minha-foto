@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using AcheiMinhaFoto.Application.Abstracoes;
 using Amazon.Runtime;
 using Amazon.S3;
@@ -65,7 +66,14 @@ public sealed class ArmazenamentoS3 : IArmazenamento, IDisposable
             Expires = _relogio.GetUtcNow().Add(validade).UtcDateTime,
         };
         if (nomeParaBaixar is not null)
-            pedido.ResponseHeaderOverrides.ContentDisposition = $"attachment; filename=\"{nomeParaBaixar}\"";
+            // o nome vem do fotógrafo: a classe cuida de aspas e acentos (RFC 6266)
+            pedido.ResponseHeaderOverrides.ContentDisposition =
+                new ContentDispositionHeaderValue("attachment")
+                {
+                    // "filename" para clientes antigos, só com caracteres seguros; "filename*" com o nome real
+                    FileName = $"\"{string.Concat(nomeParaBaixar.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'))}\"",
+                    FileNameStar = nomeParaBaixar,
+                }.ToString();
 
         return _publico.GetPreSignedURL(pedido);
     }

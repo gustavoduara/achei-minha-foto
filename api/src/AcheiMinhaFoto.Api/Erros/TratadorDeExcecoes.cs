@@ -31,6 +31,8 @@ internal sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogg
             NaoEncontradoException => Criar(StatusCodes.Status404NotFound, exception.Message),
             ConflitoException => Criar(StatusCodes.Status409Conflict, exception.Message),
             DbUpdateConcurrencyException => Criar(StatusCodes.Status409Conflict, "O registro mudou enquanto era alterado. Tente novamente."),
+            // corpo grande demais ou mal formado: o erro é de quem chamou
+            BadHttpRequestException ruim => Criar(ruim.StatusCode, "A requisição é inválida ou grande demais."),
             _ => null,
         };
 
