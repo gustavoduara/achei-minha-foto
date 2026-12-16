@@ -3,7 +3,8 @@
 São retratos de astronautas da NASA em domínio público, do Wikimedia Commons. Rostos são
 dados biométricos: as imagens ficam só na máquina de quem roda a avaliação.
 
-Uso: python avaliacao/baixar_imagens.py
+Uso: python avaliacao/baixar_imagens.py [arquivo ...]
+Sem argumentos baixa todas; os testes de ponta a ponta pedem só as que usam.
 """
 
 import json
@@ -21,7 +22,10 @@ def main() -> int:
     destino = PASTA / "imagens"
     destino.mkdir(exist_ok=True)
     falhas = 0
+    pedidas = set(sys.argv[1:])
     for item in manifesto["imagens"]:
+        if pedidas and item["arquivo"] not in pedidas:
+            continue
         alvo = destino / item["arquivo"]
         if alvo.exists() and alvo.stat().st_size > 0:
             continue
