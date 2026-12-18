@@ -166,6 +166,22 @@ describe('sessão', () => {
     });
   });
 
+  it('se a pessoa sair enquanto a renovação volta, a sessão não reabre', async () => {
+    await entrar();
+    const renovacao = firstValueFrom(sessao.renovar());
+    await assentar();
+    const pedido = servidor.expectOne('/api/auth/refresh');
+
+    sessao.sair();
+    servidor.expectOne('/api/auth/logout');
+    pedido.flush(tokens('2'));
+    await renovacao;
+
+    expect(sessao.autenticado()).toBe(false);
+    expect(sessao.tokenDeAcesso()).toBeNull();
+    expect(armazenamento.ler()).toBeNull();
+  });
+
   it('entrega à conexão em tempo real um token que não está para vencer', async () => {
     const vencido = sessao.entrar('ana@exemplo.test', 'senha-bem-longa').subscribe();
     servidor
