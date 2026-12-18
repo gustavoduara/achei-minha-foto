@@ -132,6 +132,23 @@ describe('página do convidado', () => {
     expect(html.querySelector('input[type=file]')).not.toBeNull();
   });
 
+  it('se o registro do aceite falhar, mostra o motivo, não guarda nada e deixa tentar de novo', async () => {
+    const { tela, html, botao } = await abrir();
+    html.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    await tela.whenStable();
+
+    botao('Aceitar e continuar')!.click();
+    servidor
+      .expectOne(`${URL_EVENTO}/consentimentos`)
+      .flush({ title: 'Tente de novo em instantes.' }, { status: 503, statusText: 'x' });
+    await tela.whenStable();
+
+    expect(html.querySelector('[role=alert]')!.textContent).toContain('Tente de novo');
+    expect(comprovantes.ler(CODIGO)).toBeNull();
+    expect(html.querySelector('input[type=file]')).toBeNull();
+    expect(botao('Aceitar e continuar')!.disabled).toBe(false);
+  });
+
   it('com comprovante guardado vai direto para a selfie', async () => {
     comprovantes.gravar(CODIGO, 'id.segredo');
 
@@ -274,6 +291,25 @@ describe('página do convidado', () => {
       expect(carrinho).toContain('2 fotos');
       expect(carrinho).toContain('R$ 25,00');
       expect(ctx.botao('Comprar')!.disabled).toBe(false);
+    });
+
+    it('não deixa passar de 100 fotos por pedido, nem marcando uma a uma nem todas de uma vez', async () => {
+      const ctx = await comResultado(120);
+      expect(ctx.html.textContent).toContain('até 100 fotos');
+
+      ctx.botao('Marcar todas')!.click();
+      await ctx.tela.whenStable();
+      expect(ctx.html.querySelector('.carrinho')!.textContent).toContain('100 fotos');
+
+      // a 101ª não entra, mas desmarcar uma abre vaga
+      const caixas = ctx.html.querySelectorAll<HTMLInputElement>('.grade input[type=checkbox]');
+      caixas[100].click();
+      await ctx.tela.whenStable();
+      expect(ctx.html.querySelector('.carrinho')!.textContent).toContain('100 fotos');
+
+      caixas[0].click();
+      await ctx.tela.whenStable();
+      expect(ctx.html.querySelector('.carrinho')!.textContent).toContain('99 fotos');
     });
 
     it('marcar todas e limpar', async () => {

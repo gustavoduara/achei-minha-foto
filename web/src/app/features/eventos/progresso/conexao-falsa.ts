@@ -4,6 +4,7 @@ import { Conexao } from './conexao';
 export class ConexaoFalsa implements Conexao {
   readonly chamadas: unknown[][] = [];
   falharAoIniciar = false;
+  falhasAoEntrar = 0;
   parada = false;
   inicios = 0;
   private tratadores = new Map<string, (dados: unknown) => void>();
@@ -36,6 +37,10 @@ export class ConexaoFalsa implements Conexao {
 
   async invoke(nome: string, ...args: unknown[]): Promise<unknown> {
     this.chamadas.push([nome, ...args]);
+    if (this.falhasAoEntrar > 0) {
+      this.falhasAoEntrar--;
+      throw new Error('grupo indisponível');
+    }
     return undefined;
   }
 

@@ -205,6 +205,64 @@ describe('página do pedido', () => {
     expect(html.querySelector('[role=alert]')).toBeNull();
   });
 
+  it('erro de servidor ao abrir mostra o aviso e deixa tentar de novo, sem dizer que o pedido não existe', async () => {
+    configurar(TOKEN);
+    const { tela, html, botao } = await abrir(null, 500);
+
+    expect(html.querySelector('[role=alert]')).not.toBeNull();
+    expect(html.textContent).not.toContain('Pedido não encontrado');
+    expect(html.querySelector('mat-progress-bar')).toBeNull();
+
+    const tentar = html.querySelector<HTMLButtonElement>('[role=alert] button') ?? botao('Tentar');
+    expect(tentar).toBeTruthy();
+    tentar!.click();
+    servidor.expectOne(URL_PEDIDO).flush(aguardando);
+    await tela.whenStable();
+
+    expect(html.querySelector('[role=alert]')).toBeNull();
+    expect(html.querySelector('textarea')).not.toBeNull();
+  });
+
+  it('simular com erro mostra o motivo e mantém o Pix na tela', async () => {
+    configurar(TOKEN);
+    const { tela, html, botao } = await abrir();
+
+    botao('Simular pagamento')!.click();
+    servidor
+      .expectOne(`${URL_PEDIDO}/simulacao`)
+      .flush({ title: 'Não foi possível simular.' }, { status: 503, statusText: 'x' });
+    await tela.whenStable();
+
+    expect(html.querySelector('[role=alert]')).not.toBeNull();
+    expect(html.querySelector('textarea')).not.toBeNull();
+    expect(botao('Simular pagamento')!.disabled).toBe(false);
+  });
+
+  it('se a área de transferência recusar, orienta a copiar à mão', async () => {
+    configurar(TOKEN);
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('negado')) },
+    });
+    const { tela, html, botao } = await abrir();
+
+    botao('Copiar código')!.click();
+    await tela.whenStable();
+
+    expect(html.querySelector('[role=alert]')!.textContent).toContain('copie manualmente');
+    expect(html.textContent).not.toContain('Copiado!');
+  });
+
+  it('uma consulta lenta não faz outra começar por cima', async () => {
+    configurar(TOKEN);
+    await abrir();
+
+    const lenta = await esperarPedido();
+    await new Promise((resolver) => setTimeout(resolver, 120));
+    // com a primeira ainda sem resposta, nenhuma nova foi aberta
+    expect(servidor.match(URL_PEDIDO)).toHaveLength(0);
+    lenta.flush(aguardando);
+  });
+
   it('pedido cancelado explica e não mostra o Pix', async () => {
     configurar(TOKEN);
 

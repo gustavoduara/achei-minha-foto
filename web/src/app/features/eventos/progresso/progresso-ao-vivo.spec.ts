@@ -63,6 +63,33 @@ describe('progresso ao vivo', () => {
     expect(conexao.inicios).toBe(3);
   });
 
+  it('se só a entrada no grupo falhar, tenta de novo sem reiniciar a conexão aberta', async () => {
+    conexao.falhasAoEntrar = 1;
+    await progresso.ligar('e1');
+    expect(progresso.conectado()).toBe(false);
+    expect(sincronizou).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(ESPERA_PARA_RECONECTAR);
+
+    expect(progresso.conectado()).toBe(true);
+    expect(conexao.inicios).toBe(1);
+    expect(conexao.chamadas).toHaveLength(2);
+    expect(sincronizou).toHaveBeenCalledOnce();
+  });
+
+  it('se a volta ao grupo falhar depois de reconectar, tenta de novo', async () => {
+    await progresso.ligar('e1');
+
+    conexao.falhasAoEntrar = 1;
+    conexao.simularReconexao();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(progresso.conectado()).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(ESPERA_PARA_RECONECTAR);
+    expect(progresso.conectado()).toBe(true);
+    expect(conexao.chamadas).toHaveLength(3);
+  });
+
   it('ao sair da tela fecha a conexão e não reconecta', async () => {
     await progresso.ligar('e1');
 
